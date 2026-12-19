@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
+import { getTranslation, SUPPORTED_LANGUAGES } from '../data/i18n';
+import BrandLogo from './BrandLogo';
 import { SafetyNoticeBanner } from './SafetyNoticeBanner';
 
-const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'upload', label: 'Upload Report' },
-  { id: 'history', label: 'Report History' },
-  { id: 'profile', label: 'Profile' },
-];
-
-export default function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
+export default function Navbar({
+  activeTab,
+  onChangeTab,
+  user,
+  sessionOnly,
+  language = 'en',
+  onChangeLanguage,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const t = getTranslation(language);
+
+  const navItems = [
+    { id: 'overview', label: t.nav.overview },
+    { id: 'upload', label: t.nav.upload },
+    { id: 'history', label: t.nav.history },
+    { id: 'profile', label: t.nav.profile },
+  ];
 
   const handleSelect = (id) => {
     onChangeTab(id);
@@ -18,7 +28,7 @@ export default function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-      <SafetyNoticeBanner compact />
+      <SafetyNoticeBanner compact language={language} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-3">
@@ -28,17 +38,13 @@ export default function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
             onClick={() => handleSelect('overview')}
             className="flex items-center gap-2.5 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-600 to-sky-700 flex items-center justify-center text-white shadow-sm">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
+            <BrandLogo />
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-lg tracking-tight text-slate-900">
                   MediTwinX <span className="text-sky-700">AI</span>
                 </span>
-                <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="hidden lg:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                   Educational
                 </span>
               </div>
@@ -47,7 +53,7 @@ export default function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
 
           {/* Desktop Navigation */}
           <nav aria-label="Dashboard sections" className="hidden md:flex items-center gap-1" role="tablist">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
@@ -68,10 +74,27 @@ export default function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
             })}
           </nav>
 
-          {/* Account Status & Mobile Menu Toggle */}
+          {/* Language Switcher, Account Status & Mobile Menu Toggle */}
           <div className="flex items-center gap-2">
+            <label htmlFor="header-lang-select" className="sr-only">
+              Select language
+            </label>
+            <select
+              id="header-lang-select"
+              value={language}
+              onChange={(e) => onChangeLanguage && onChangeLanguage(e.target.value)}
+              aria-label="Interface and voice language"
+              className="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-600 cursor-pointer"
+            >
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+
             {user?.isDemo ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
                 <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
                 <span>Fictional Demo</span>
               </span>
@@ -108,7 +131,7 @@ export default function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
             aria-label="Mobile navigation"
             className="md:hidden py-3 border-t border-slate-200 flex flex-col gap-1"
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button

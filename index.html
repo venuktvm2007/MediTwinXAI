@@ -20,9 +20,17 @@
     body {
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
+    .medical-bg {
+      background-color: #f4fafb;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(14, 165, 233, 0.09) 0px, transparent 50%),
+        radial-gradient(at 90% 15%, rgba(20, 184, 166, 0.1) 0px, transparent 48%),
+        radial-gradient(at 50% 95%, rgba(56, 189, 248, 0.08) 0px, transparent 55%),
+        url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%230284c7' stroke-opacity='0.065' stroke-width='1.2'%3E%3Cpath d='M48 36v24M36 48h24'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='80' cy='80' r='3'/%3E%3Cpath d='M0 78h18l5-8 6 16 5-8h14'/%3E%3C/g%3E%3C/svg%3E");
+    }
   </style>
 </head>
-<body class="antialiased text-slate-900 bg-slate-50 selection:bg-sky-100 selection:text-sky-900">
+<body class="antialiased text-slate-900 medical-bg selection:bg-sky-100 selection:text-sky-900">
   <div id="root">
     <div style="padding:2rem;font-family:system-ui,sans-serif;color:#334155;text-align:center;">
       Loading MediTwinX AI...
@@ -192,6 +200,467 @@ const SAMPLE_OCR_PRESETS = [
   },
 ];
 
+// === src/data/i18n.js ===
+/**
+ * MediTwinX AI - Multi-Lingual UI & Educational Safety Translations
+ *
+ * Supported languages:
+ * - en: English
+ * - hi: हिन्दी (Hindi)
+ * - kn: ಕನ್ನಡ (Kannada)
+ * - ta: தமிழ் (Tamil)
+ * - es: Español (Spanish)
+ */
+
+const SUPPORTED_LANGUAGES = [
+  { code: 'en', label: 'English', speechLang: 'en-US' },
+  { code: 'hi', label: 'हिन्दी (Hindi)', speechLang: 'hi-IN' },
+  { code: 'kn', label: 'ಕನ್ನಡ (Kannada)', speechLang: 'kn-IN' },
+  { code: 'ta', label: 'தமிழ் (Tamil)', speechLang: 'ta-IN' },
+  { code: 'es', label: 'Español (Spanish)', speechLang: 'es-ES' },
+];
+
+const TRANSLATIONS = {
+  en: {
+    safetyNotice:
+      'This educational prototype does not provide medical advice or a diagnosis. Review results with a qualified healthcare professional.',
+    nav: {
+      overview: 'Overview',
+      upload: 'Upload Report',
+      history: 'Report History',
+      profile: 'Profile',
+    },
+    auth: {
+      badge: 'Local Browser Sign-In',
+      heroTitle: 'Organize medical reports and explore plain-language summaries',
+      heroSubtitle:
+        'Upload a PDF or lab image, review and correct extracted OCR text, compare values against ranges printed on your report, and track dated trends over time.',
+      demoBoxTitle: 'Explore without uploading real records:',
+      demoBoxDesc:
+        'The demo account contains 100% fictional sample reports across multiple dates so you can explore summaries and trend charts safely.',
+      openDemo: 'Open Fictional Demo Account',
+      signInTitle: 'Sign in to organize your reports',
+      signInDesc:
+        'Profiles and uploaded reports stay locally inside your browser—nothing is sent to an external backend or placed in URLs.',
+      displayName: 'Display Name',
+      emailOptional: 'Email or Student ID (optional)',
+      continueLocal: 'Continue with Local Profile',
+    },
+    overview: {
+      welcome: 'Welcome',
+      demoBadge: 'Demo Mode — Fictional Sample Data',
+      subtitle:
+        'Organize your lab reports, review OCR-extracted text before analysis, and explore cautious plain-language explanations alongside dated measurement trends.',
+      uploadCta: '+ Upload New Report',
+      historyCta: 'View History & Trends',
+      storedReports: 'Stored Reports',
+      extractedMeasurements: 'Extracted Measurements',
+      latestOutside: 'Latest Outside Range',
+      trendableMarkers: 'Trendable Markers',
+      mostRecent: 'Most Recent Report',
+      openBreakdown: 'Open Full Report Breakdown →',
+      findingsLabel: 'Report Findings (Document)',
+      aiLabel: 'AI-Generated Educational Summary',
+      privacyTitle: 'Privacy & Educational Prototype Boundaries',
+      managePrivacy: 'Manage Privacy & Data',
+    },
+    upload: {
+      title: 'Upload & Review Medical Report',
+      subtitle:
+        'Upload a PDF or image. MediTwinX AI extracts the text locally so you can verify and correct any OCR errors before generating an educational summary.',
+      dropTitle: 'Drag and drop a medical report PDF or image',
+      dropSub: 'Supports PDF, PNG, JPG, JPEG, WEBP, and BMP up to 15 MB.',
+      chooseFile: 'Choose File from Device',
+      pasteManual: 'Paste or Type Text Manually',
+      dictateBtn: 'Dictate Text (Voice)',
+      stopDictateBtn: 'Stop Voice Input',
+      analyzeSave: 'Analyze & Save Report →',
+    },
+    detail: {
+      readAloud: 'Listen to Summary (Voice)',
+      stopReading: 'Stop Voice',
+      findingsBadge: 'Document Facts',
+      aiBadge: 'AI-Generated Educational Summary',
+      plainContext: 'Plain-Language Context',
+      measurementsTitle: 'Extracted Measurements & Stated Reference Ranges',
+      measurementsSub:
+        'Reference intervals can vary by laboratory, equipment, age, and patient context. Select any measurement for educational notes.',
+      noRangePrinted: 'No reference range printed on report',
+      statusLabels: {
+        below: 'Below Reference Range',
+        within: 'Within Reference Range',
+        above: 'Above Reference Range',
+        not_stated: 'Range Not Stated',
+      },
+    },
+    history: {
+      title: 'Report History',
+      subtitle:
+        'Select any report to view its extracted measurements, stated reference comparisons, and plain-language summary.',
+      trendsTitle: 'Dated Measurement Trends',
+      trendsSub:
+        'Trend charts appear only when two or more dated results exist for the same measurement and unit.',
+      viewSummary: 'View Summary',
+    },
+    profile: {
+      title: 'Profile & Privacy Controls',
+      signOut: 'Sign Out / Switch Account',
+      whatStored: 'What MediTwinX AI Stores',
+      sessionMode: 'Session-Only Memory Mode (Do Not Persist Reports)',
+      languagePref: 'Preferred Interface & Voice Language',
+    },
+  },
+  hi: {
+    safetyNotice:
+      'यह शैक्षिक प्रोटोटाइप चिकित्सा सलाह या निदान प्रदान नहीं करता है। कृपया अपने परिणाम योग्य स्वास्थ्य विशेषज्ञ के साथ साझा करें।',
+    nav: {
+      overview: 'सारांश',
+      upload: 'रिपोर्ट अपलोड',
+      history: 'रिपोर्ट इतिहास',
+      profile: 'प्रोफ़ाइल',
+    },
+    auth: {
+      badge: 'लोकल ब्राउज़र साइन-इन',
+      heroTitle: 'मेडिकल रिपोर्ट व्यवस्थित करें और सरल भाषा में सारांश समझें',
+      heroSubtitle:
+        'PDF या लैब इमेज अपलोड करें, OCR टेक्स्ट की समीक्षा व सुधार करें, रिपोर्ट की संदर्भ सीमाओं से तुलना करें और समय के साथ रुझान देखें।',
+      demoBoxTitle: 'असली रिकॉर्ड अपलोड किए बिना एक्सप्लोर करें:',
+      demoBoxDesc:
+        'डेमो खाते में अलग-अलग तारीखों की 100% काल्पनिक नमूना रिपोर्ट शामिल हैं।',
+      openDemo: 'काल्पनिक डेमो खाता खोलें',
+      signInTitle: 'अपनी रिपोर्ट व्यवस्थित करने के लिए साइन इन करें',
+      signInDesc:
+        'प्रोफ़ाइल और रिपोर्ट केवल आपके ब्राउज़र में स्थानीय रूप से सुरक्षित रहती हैं।',
+      displayName: 'प्रदर्शित नाम',
+      emailOptional: 'ईमेल या छात्र आईडी (वैकल्पिक)',
+      continueLocal: 'लोकल प्रोफ़ाइल के साथ जारी रखें',
+    },
+    overview: {
+      welcome: 'स्वागत है',
+      demoBadge: 'डेमो मोड — काल्पनिक नमूना डेटा',
+      subtitle:
+        'अपनी लैब रिपोर्ट व्यवस्थित करें, विश्लेषण से पहले OCR टेक्स्ट जांचें और सरल शैक्षिक व्याख्या देखें।',
+      uploadCta: '+ नई रिपोर्ट अपलोड करें',
+      historyCta: 'इतिहास और रुझान देखें',
+      storedReports: 'सहेजी गई रिपोर्ट',
+      extractedMeasurements: 'निकाले गए माप',
+      latestOutside: 'सीमा से बाहर (नवीनतम)',
+      trendableMarkers: 'ट्रेंड योग्य मार्कर',
+      mostRecent: 'सबसे हालिया रिपोर्ट',
+      openBreakdown: 'पूरी रिपोर्ट देखें →',
+      findingsLabel: 'रिपोर्ट निष्कर्ष (दस्तावेज़ से)',
+      aiLabel: 'AI-जनित शैक्षिक सारांश',
+      privacyTitle: 'गोपनीयता और शैक्षिक सीमाएं',
+      managePrivacy: 'गोपनीयता और डेटा प्रबंधित करें',
+    },
+    upload: {
+      title: 'मेडिकल रिपोर्ट अपलोड और समीक्षा करें',
+      subtitle:
+        'PDF या इमेज अपलोड करें। विश्लेषण से पहले OCR त्रुटियों को जांचें और सुधारें।',
+      dropTitle: 'मेडिकल रिपोर्ट PDF या इमेज यहाँ ड्रैग करें',
+      dropSub: '15 MB तक PDF, PNG, JPG, JPEG, WEBP और BMP समर्थित हैं।',
+      chooseFile: 'डिवाइस से फ़ाइल चुनें',
+      pasteManual: 'टेक्स्ट मैन्युअल रूप से लिखें/पेस्ट करें',
+      dictateBtn: 'आवाज़ से लिखें (Voice)',
+      stopDictateBtn: 'वॉइस इनपुट रोकें',
+      analyzeSave: 'विश्लेषण करें और सहेजें →',
+    },
+    detail: {
+      readAloud: 'सारांश सुनें (Voice)',
+      stopReading: 'आवाज़ रोकें',
+      findingsBadge: 'दस्तावेज़ तथ्य',
+      aiBadge: 'AI-जनित शैक्षिक सारांश',
+      plainContext: 'सरल भाषा संदर्भ',
+      measurementsTitle: 'निकाले गए माप और संदर्भ सीमाएं',
+      measurementsSub:
+        'संदर्भ सीमाएं प्रयोगशाला, उपकरण, उम्र और रोगी के अनुसार भिन्न हो सकती हैं।',
+      noRangePrinted: 'रिपोर्ट पर कोई संदर्भ सीमा मुद्रित नहीं',
+      statusLabels: {
+        below: 'संदर्भ सीमा से कम',
+        within: 'संदर्भ सीमा के भीतर',
+        above: 'संदर्भ सीमा से अधिक',
+        not_stated: 'सीमा उल्लिखित नहीं',
+      },
+    },
+    history: {
+      title: 'रिपोर्ट इतिहास',
+      subtitle: 'माप, संदर्भ तुलना और सरल सारांश देखने के लिए कोई भी रिपोर्ट चुनें।',
+      trendsTitle: 'तिथि-वार माप रुझान',
+      trendsSub: 'रुझान चार्ट तभी दिखते हैं जब एक ही माप के लिए 2 या अधिक दिनांकित परिणाम हों।',
+      viewSummary: 'सारांश देखें',
+    },
+    profile: {
+      title: 'प्रोफ़ाइल और गोपनीयता नियंत्रण',
+      signOut: 'साइन आउट / खाता बदलें',
+      whatStored: 'MediTwinX AI क्या सहेजता है',
+      sessionMode: 'सेशन-ओनली मेमोरी मोड (रिपोर्ट सहेजें नहीं)',
+      languagePref: 'पसंदीदा भाषा और आवाज़',
+    },
+  },
+  kn: {
+    safetyNotice:
+      'ಈ ಶೈಕ್ಷಣಿಕ ಮೂಲಮಾದರಿಯು ವೈದ್ಯಕೀಯ ಸಲಹೆ ಅಥವಾ ರೋಗನಿರ್ಣಯವನ್ನು ನೀಡುವುದಿಲ್ಲ. ಫಲಿತಾಂಶಗಳನ್ನು ಅರ್ಹ ಆರೋಗ್ಯ ತಜ್ಞರೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.',
+    nav: {
+      overview: 'ಅವಲೋಕನ',
+      upload: 'ವರದಿ ಅಪ್‌ಲೋಡ್',
+      history: 'ವರದಿ ಇತಿಹಾಸ',
+      profile: 'ಪ್ರೊಫೈಲ್',
+    },
+    auth: {
+      badge: 'ಸ್ಥಳೀಯ ಬ್ರೌಸರ್ ಸೈನ್-ಇನ್',
+      heroTitle: 'ವೈದ್ಯಕೀಯ ವರದಿಗಳನ್ನು ಸಂಘಟಿಸಿ ಮತ್ತು ಸರಳ ಭಾಷೆಯಲ್ಲಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ',
+      heroSubtitle:
+        'PDF ಅಥವಾ ಲ್ಯಾಬ್ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, OCR ಪಠ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ವರದಿಯ ಉಲ್ಲೇಖ ಮಿತಿಗಳೊಂದಿಗೆ ಹೋಲಿಸಿ.',
+      demoBoxTitle: 'ನಿಜವಾದ ದಾಖಲೆಗಳಿಲ್ಲದೆ ಪರಿಶೀಲಿಸಿ:',
+      demoBoxDesc: 'ಡೆಮೋ ಖಾತೆಯು ವಿವಿಧ ದಿನಾಂಕಗಳ 100% ಕಾಲ್ಪನಿಕ ಮಾದರಿ ವರದಿಗಳನ್ನು ಹೊಂದಿದೆ.',
+      openDemo: 'ಕಾಲ್ಪನಿಕ ಡೆಮೋ ಖಾತೆ ತೆರೆಯಿರಿ',
+      signInTitle: 'ನಿಮ್ಮ ವರದಿಗಳನ್ನು ಸಂಘಟಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ',
+      signInDesc: 'ಪ್ರೊಫೈಲ್ ಮತ್ತು ವರದಿಗಳು ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿಯೇ ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಯುತ್ತವೆ.',
+      displayName: 'ಪ್ರದರ್ಶನ ಹೆಸರು',
+      emailOptional: 'ಇಮೇಲ್ ಅಥವಾ ವಿದ್ಯಾರ್ಥಿ ಐಡಿ (ಐಚ್ಛಿಕ)',
+      continueLocal: 'ಸ್ಥಳೀಯ ಪ್ರೊಫೈಲ್‌ನೊಂದಿಗೆ ಮುಂದುವರಿಯಿರಿ',
+    },
+    overview: {
+      welcome: 'ಸ್ವಾಗತ',
+      demoBadge: 'ಡೆಮೋ ಮೋಡ್ — ಕಾಲ್ಪನಿಕ ಮಾದರಿ ಡೇಟಾ',
+      subtitle:
+        'ನಿಮ್ಮ ಲ್ಯಾಬ್ ವರದಿಗಳನ್ನು ಸಂಘಟಿಸಿ, ವಿಶ್ಲೇಷಣೆಯ ಮೊದಲು OCR ಪಠ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಶೈಕ್ಷಣಿಕ ವಿವರಣೆಗಳನ್ನು ನೋಡಿ.',
+      uploadCta: '+ ಹೊಸ ವರದಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+      historyCta: 'ಇತಿಹಾಸ ಮತ್ತು ಟ್ರೆಂಡ್ ನೋಡಿ',
+      storedReports: 'ಉಳಿಸಿದ ವರದಿಗಳು',
+      extractedMeasurements: 'ತೆಗೆದ ಮಾಪನಗಳು',
+      latestOutside: 'ಮಿತಿಯ ಹೊರಗಿರುವವು',
+      trendableMarkers: 'ಟ್ರೆಂಡ್ ಮಾರ್ಕರ್‌ಗಳು',
+      mostRecent: 'ಇತ್ತೀಚಿನ ವರದಿ',
+      openBreakdown: 'ಪೂರ್ಣ ವರದಿ ತೆರೆಯಿರಿ →',
+      findingsLabel: 'ವರದಿ ಅಂಶಗಳು (ದಾಖಲೆಯಿಂದ)',
+      aiLabel: 'AI-ರಚಿತ ಶೈಕ್ಷಣಿಕ ಸಾರಾಂಶ',
+      privacyTitle: 'ಗೌಪ್ಯತೆ ಮತ್ತು ಶೈಕ್ಷಣಿಕ ಮಿತಿಗಳು',
+      managePrivacy: 'ಗೌಪ್ಯತೆ ಮತ್ತು ಡೇಟಾ ನಿರ್ವಹಿಸಿ',
+    },
+    upload: {
+      title: 'ವೈದ್ಯಕೀಯ ವರದಿ ಅಪ್‌ಲೋಡ್ ಮತ್ತು ಪರಿಶೀಲನೆ',
+      subtitle: 'PDF ಅಥವಾ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ವಿಶ್ಲೇಷಣೆಯ ಮೊದಲು OCR ಪಠ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ.',
+      dropTitle: 'ವೈದ್ಯಕೀಯ ವರದಿ PDF ಅಥವಾ ಚಿತ್ರವನ್ನು ಇಲ್ಲಿ ಎಳೆಯಿರಿ',
+      dropSub: '15 MB ವರೆಗೆ PDF, PNG, JPG, JPEG, WEBP, BMP ಬೆಂಬಲಿತವಾಗಿದೆ.',
+      chooseFile: 'ಸಾಧನದಿಂದ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ',
+      pasteManual: 'ಪಠ್ಯವನ್ನು ಕೈಯಾರೆ ನಮೂದಿಸಿ',
+      dictateBtn: 'ಧ್ವನಿ ನಮೂದು (Voice)',
+      stopDictateBtn: 'ಧ್ವನಿ ನಿಲ್ಲಿಸಿ',
+      analyzeSave: 'ವಿಶ್ಲೇಷಿಸಿ ಮತ್ತು ಉಳಿಸಿ →',
+    },
+    detail: {
+      readAloud: 'ಸಾರಾಂಶ ಕೇಳಿ (Voice)',
+      stopReading: 'ಧ್ವನಿ ನಿಲ್ಲಿಸಿ',
+      findingsBadge: 'ದಾಖಲೆ ಸತ್ಯಗಳು',
+      aiBadge: 'AI-ರಚಿತ ಶೈಕ್ಷಣಿಕ ಸಾರಾಂಶ',
+      plainContext: 'ಸರಳ ಭಾಷಾ ವಿವರಣೆ',
+      measurementsTitle: 'ಮಾಪನಗಳು ಮತ್ತು ಉಲ್ಲೇಖ ಮಿತಿಗಳು',
+      measurementsSub: 'ಉಲ್ಲೇಖ ಮಿತಿಗಳು ಪ್ರಯೋಗಾಲಯ, ವಿಧಾನ ಮತ್ತು ವ್ಯಕ್ತಿಯ ಮೇಲೆ ಅವಲಂಬಿತವಾಗಿ ಬದಲಾಗಬಹುದು.',
+      noRangePrinted: 'ವರದಿಯಲ್ಲಿ ಉಲ್ಲೇಖ ಮಿತಿ ಮುದ್ರಿತವಾಗಿಲ್ಲ',
+      statusLabels: {
+        below: 'ಉಲ್ಲೇಖ ಮಿತಿಗಿಂತ ಕಡಿಮೆ',
+        within: 'ಉಲ್ಲೇಖ ಮಿತಿಯೊಳಗೆ',
+        above: 'ಉಲ್ಲೇಖ ಮಿತಿಗಿಂತ ಹೆಚ್ಚು',
+        not_stated: 'ಮಿತಿ ಉಲ್ಲೇಖಿಸಲಾಗಿಲ್ಲ',
+      },
+    },
+    history: {
+      title: 'ವರದಿ ಇತಿಹಾಸ',
+      subtitle: 'ವಿವರಗಳು ಮತ್ತು ಸರಳ ಸಾರಾಂಶ ನೋಡಲು ವರದಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
+      trendsTitle: 'ದಿನಾಂಕದ ಪ್ರಕಾರ ಟ್ರೆಂಡ್‌ಗಳು',
+      trendsSub: 'ಒಂದೇ ಮಾಪನಕ್ಕೆ 2 ಅಥವಾ ಹೆಚ್ಚು ದಿನಾಂಕದ ಫಲಿತಾಂಶಗಳಿದ್ದಾಗ ಮಾತ್ರ ಚಾರ್ಟ್ ಕಾಣಿಸುತ್ತದೆ.',
+      viewSummary: 'ಸಾರಾಂಶ ನೋಡಿ',
+    },
+    profile: {
+      title: 'ಪ್ರೊಫೈಲ್ ಮತ್ತು ಗೌಪ್ಯತೆ ನಿಯಂತ್ರಣಗಳು',
+      signOut: 'ಸೈನ್ ಔಟ್ / ಖಾತೆ ಬದಲಿಸಿ',
+      whatStored: 'MediTwinX AI ಏನು ಉಳಿಸುತ್ತದೆ',
+      sessionMode: 'ಸೆಷನ್-ಮಾತ್ರ ಮೆಮೊರಿ ಮೋಡ್',
+      languagePref: 'ಆದ್ಯತೆಯ ಭಾಷೆ ಮತ್ತು ಧ್ವನಿ',
+    },
+  },
+  ta: {
+    safetyNotice:
+      'இந்த கல்வி முன்மாதிரி மருத்துவ ஆலோசனையோ நோயறிதலோ வழங்காது. தகுதியான சுகாதார நிபுணருடன் முடிவுகளை மதிப்பாய்வு செய்யவும்.',
+    nav: {
+      overview: 'மேலோட்டம்',
+      upload: 'அறிக்கை பதிவேற்று',
+      history: 'அறிக்கை வரலாறு',
+      profile: 'சுயவிவரம்',
+    },
+    auth: {
+      badge: 'உள்ளூர் உலாவி உள்நுழைவு',
+      heroTitle: 'மருத்துவ அறிக்கைகளை ஒழுங்கமைத்து எளிய மொழியில் புரிந்துகொள்ளுங்கள்',
+      heroSubtitle:
+        'PDF அல்லது ஆய்வகப் படத்தைப் பதிவேற்றி, OCR உரையைச் சரிபார்த்து, அறிக்கையின் குறிப்பு வரம்புகளுடன் ஒப்பிடுங்கள்.',
+      demoBoxTitle: 'உண்மையான ஆவணங்கள் இன்றி ஆராயுங்கள்:',
+      demoBoxDesc: 'டெமோ கணக்கில் 100% கற்பனையான மாதிரி அறிக்கைகள் உள்ளன.',
+      openDemo: 'கற்பனை டெமோ கணக்கைத் திற',
+      signInTitle: 'உங்கள் அறிக்கைகளை ஒழுங்கமைக்க உள்நுழையவும்',
+      signInDesc: 'சுயவிவரம் மற்றும் அறிக்கைகள் உங்கள் உலாவியில் மட்டுமே சேமிக்கப்படும்.',
+      displayName: 'காட்சிப் பெயர்',
+      emailOptional: 'மின்னஞ்சல் அல்லது மாணவர் எண் (விருப்பம்)',
+      continueLocal: 'உள்ளூர் சுயவிவரத்துடன் தொடரவும்',
+    },
+    overview: {
+      welcome: 'வரவேற்கிறோம்',
+      demoBadge: 'டெமோ முறை — கற்பனை மாதிரி தரவு',
+      subtitle:
+        'ஆய்வக அறிக்கைகளை ஒழுங்கமைத்து, OCR உரையைச் சரிபார்த்து, எளிய கல்வி விளக்கங்களைப் பாருங்கள்.',
+      uploadCta: '+ புதிய அறிக்கை பதிவேற்று',
+      historyCta: 'வரலாறு & போக்குகளைப் பார்',
+      storedReports: 'சேமித்த அறிக்கைகள்',
+      extractedMeasurements: 'எடுக்கப்பட்ட அளவீடுகள்',
+      latestOutside: 'வரம்பிற்கு வெளியே',
+      trendableMarkers: 'போக்கு குறிகாட்டிகள்',
+      mostRecent: 'சமீபத்திய அறிக்கை',
+      openBreakdown: 'முழு அறிக்கையைத் திற →',
+      findingsLabel: 'அறிக்கை தகவல்கள் (ஆவணத்திலிருந்து)',
+      aiLabel: 'AI-உருவாக்கிய கல்வி சுருக்கம்',
+      privacyTitle: 'தனியுரிமை மற்றும் கல்வி வரம்புகள்',
+      managePrivacy: 'தனியுரிமை & தரவை நிர்வகி',
+    },
+    upload: {
+      title: 'மருத்துவ அறிக்கை பதிவேற்றம் & மதிப்பாய்வு',
+      subtitle: 'PDF அல்லது படத்தைப் பதிவேற்றுங்கள். பகுப்பாய்விற்கு முன் OCR உரையைத் திருத்தலாம்.',
+      dropTitle: 'மருத்துவ அறிக்கை PDF அல்லது படத்தை இங்கே இழுக்கவும்',
+      dropSub: '15 MB வரை PDF, PNG, JPG, JPEG, WEBP, BMP ஆதரிக்கப்படும்.',
+      chooseFile: 'சாதனத்திலிருந்து கோப்பைத் தேர்ந்தெடு',
+      pasteManual: 'உரையை கைமுறையாக உள்ளிடவும்',
+      dictateBtn: 'குரல் உள்ளீடு (Voice)',
+      stopDictateBtn: 'குரலை நிறுத்து',
+      analyzeSave: 'பகுப்பாய்வு செய்து சேமி →',
+    },
+    detail: {
+      readAloud: 'சுருக்கத்தைக் கேள் (Voice)',
+      stopReading: 'குரலை நிறுத்து',
+      findingsBadge: 'ஆவண உண்மைகள்',
+      aiBadge: 'AI-உருவாக்கிய கல்வி சுருக்கம்',
+      plainContext: 'எளிய மொழி விளக்கம்',
+      measurementsTitle: 'அளவீடுகள் மற்றும் குறிப்பு வரம்புகள்',
+      measurementsSub: 'குறிப்பு வரம்புகள் ஆய்வகம், கருவி மற்றும் நபருக்கு ஏற்ப மாறுபடலாம்.',
+      noRangePrinted: 'அறிக்கையில் குறிப்பு வரம்பு அச்சிடப்படவில்லை',
+      statusLabels: {
+        below: 'குறிப்பு வரம்பிற்குக் கீழ்',
+        within: 'குறிப்பு வரம்பிற்குள்',
+        above: 'குறிப்பு வரம்பிற்கு மேல்',
+        not_stated: 'வரம்பு குறிப்பிடப்படவில்லை',
+      },
+    },
+    history: {
+      title: 'அறிக்கை வரலாறு',
+      subtitle: 'அளவீடுகள் மற்றும் எளிய சுருக்கத்தைப் பார்க்க அறிக்கையைத் தேர்ந்தெடுக்கவும்.',
+      trendsTitle: 'தேதி வாரியான அளவீட்டுப் போக்குகள்',
+      trendsSub: 'ஒரே அளவீட்டிற்கு 2 அல்லது அதற்கு மேற்பட்ட தேதியிட்ட முடிவுகள் இருந்தால் மட்டுமே வரைபடம் தோன்றும்.',
+      viewSummary: 'சுருக்கம் பார்',
+    },
+    profile: {
+      title: 'சுயவிவரம் & தனியுரிமை கட்டுப்பாடுகள்',
+      signOut: 'வெளியேறு / கணக்கு மாற்று',
+      whatStored: 'MediTwinX AI சேமிப்பவை',
+      sessionMode: 'அமர்வு-மட்டும் நினைவக முறை',
+      languagePref: 'விருப்பமான மொழி & குரல்',
+    },
+  },
+  es: {
+    safetyNotice:
+      'Este prototipo educativo no ofrece asesoramiento médico ni diagnóstico. Revise siempre sus resultados con un profesional de la salud calificado.',
+    nav: {
+      overview: 'Resumen',
+      upload: 'Subir Informe',
+      history: 'Historial',
+      profile: 'Perfil',
+    },
+    auth: {
+      badge: 'Inicio de Sesión Local',
+      heroTitle: 'Organiza informes médicos y explora resúmenes en lenguaje sencillo',
+      heroSubtitle:
+        'Sube un PDF o imagen de laboratorio, revisa y corrige el texto OCR, compara valores con los rangos impresos y consulta tendencias por fecha.',
+      demoBoxTitle: 'Explora sin subir registros reales:',
+      demoBoxDesc:
+        'La cuenta demo contiene informes de muestra 100% ficticios en varias fechas.',
+      openDemo: 'Abrir Cuenta Demo Ficticia',
+      signInTitle: 'Inicia sesión para organizar tus informes',
+      signInDesc:
+        'Los perfiles e informes permanecen localmente en tu navegador; nada se envía a servidores externos.',
+      displayName: 'Nombre para mostrar',
+      emailOptional: 'Correo o ID de estudiante (opcional)',
+      continueLocal: 'Continuar con Perfil Local',
+    },
+    overview: {
+      welcome: 'Bienvenido/a',
+      demoBadge: 'Modo Demo — Datos Ficticios',
+      subtitle:
+        'Organiza tus análisis, verifica el texto extraído antes del análisis y consulta explicaciones educativas prudentes.',
+      uploadCta: '+ Subir Nuevo Informe',
+      historyCta: 'Ver Historial y Tendencias',
+      storedReports: 'Informes Guardados',
+      extractedMeasurements: 'Mediciones Extraídas',
+      latestOutside: 'Fuera de Rango (Último)',
+      trendableMarkers: 'Marcadores con Tendencia',
+      mostRecent: 'Informe Más Reciente',
+      openBreakdown: 'Abrir Detalle Completo →',
+      findingsLabel: 'Hallazgos del Informe (Documento)',
+      aiLabel: 'Resumen Educativo Generado por IA',
+      privacyTitle: 'Privacidad y Alcance Educativo',
+      managePrivacy: 'Gestionar Privacidad y Datos',
+    },
+    upload: {
+      title: 'Subir y Revisar Informe Médico',
+      subtitle:
+        'Sube un PDF o imagen. MediTwinX AI extrae el texto localmente para que puedas corregir errores OCR antes del análisis.',
+      dropTitle: 'Arrastra y suelta un PDF o imagen médica',
+      dropSub: 'Admite PDF, PNG, JPG, JPEG, WEBP y BMP hasta 15 MB.',
+      chooseFile: 'Elegir Archivo',
+      pasteManual: 'Escribir o Pegar Texto Manualmente',
+      dictateBtn: 'Dictar por Voz',
+      stopDictateBtn: 'Detener Dictado',
+      analyzeSave: 'Analizar y Guardar Informe →',
+    },
+    detail: {
+      readAloud: 'Escuchar Resumen (Voz)',
+      stopReading: 'Detener Voz',
+      findingsBadge: 'Datos del Documento',
+      aiBadge: 'Resumen Educativo Generado por IA',
+      plainContext: 'Contexto en Lenguaje Sencillo',
+      measurementsTitle: 'Mediciones Extraídas y Rangos Impresos',
+      measurementsSub:
+        'Los rangos de referencia pueden variar según el laboratorio, método, edad y contexto del paciente.',
+      noRangePrinted: 'Sin rango de referencia impreso en el informe',
+      statusLabels: {
+        below: 'Por Debajo del Rango',
+        within: 'Dentro del Rango',
+        above: 'Por Encima del Rango',
+        not_stated: 'Rango No Indicado',
+      },
+    },
+    history: {
+      title: 'Historial de Informes',
+      subtitle: 'Selecciona cualquier informe para ver sus mediciones y resumen educativo.',
+      trendsTitle: 'Tendencias de Mediciones por Fecha',
+      trendsSub: 'Los gráficos aparecen solo cuando hay 2 o más resultados fechados para la misma medición.',
+      viewSummary: 'Ver Resumen',
+    },
+    profile: {
+      title: 'Perfil y Controles de Privacidad',
+      signOut: 'Cerrar Sesión / Cambiar Cuenta',
+      whatStored: 'Qué Almacena MediTwinX AI',
+      sessionMode: 'Modo Solo Sesión (No Guardar en el Navegador)',
+      languagePref: 'Idioma de Interfaz y Voz',
+    },
+  },
+};
+
+function getTranslation(langCode) {
+  return TRANSLATIONS[langCode] || TRANSLATIONS.en;
+}
+
+function getSpeechLangCode(langCode) {
+  const found = SUPPORTED_LANGUAGES.find((l) => l.code === langCode);
+  return found ? found.speechLang : 'en-US';
+}
+
 // === src/utils/storage.js ===
 /**
  * MediTwinXAI - Privacy-Conscious Local Storage Utilities
@@ -207,6 +676,23 @@ const SESSION_KEY = 'meditwinxai_active_session_v2';
 const USERS_KEY = 'meditwinxai_local_users_v2';
 const REPORTS_PREFIX = 'meditwinxai_reports_v2_';
 const PRIVACY_PREF_KEY = 'meditwinxai_privacy_pref_v2';
+const LANG_PREF_KEY = 'meditwinxai_lang_pref_v2';
+
+function getLanguagePreference() {
+  try {
+    return window.localStorage.getItem(LANG_PREF_KEY) || 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+function setLanguagePreference(langCode) {
+  try {
+    window.localStorage.setItem(LANG_PREF_KEY, langCode || 'en');
+  } catch {
+    // Ignore storage errors safely
+  }
+}
 
 function safeParse(raw, fallback) {
   if (!raw) return fallback;
@@ -1239,13 +1725,153 @@ function generateSampleReportImageFile(preset) {
   });
 }
 
+// === src/utils/voice.js ===
+/**
+ * MediTwinX AI - Client-Side Voice Utilities (Web Speech API)
+ *
+ * - Text-to-Speech (TTS) via window.speechSynthesis
+ * - Speech-to-Text Dictation via SpeechRecognition / webkitSpeechRecognition
+ * - Purely browser-local; gracefully reports unavailability if unsupported.
+ */
+
+function isSpeechSynthesisSupported() {
+  return (
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance !== 'undefined'
+  );
+}
+
+function isSpeechRecognitionSupported() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+function stopSpeaking() {
+  if (isSpeechSynthesisSupported()) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function speakText(text, speechLang = 'en-US', { onStart, onEnd, onError } = {}) {
+  if (!isSpeechSynthesisSupported()) {
+    if (onError) onError('Text-to-speech is not supported in this browser.');
+    return false;
+  }
+
+  stopSpeaking();
+  const utterance = new window.SpeechSynthesisUtterance(text);
+  utterance.lang = speechLang;
+  utterance.rate = 0.96;
+  utterance.pitch = 1.0;
+
+  const voices = window.speechSynthesis.getVoices() || [];
+  const exactVoice = voices.find((v) => v.lang.toLowerCase() === speechLang.toLowerCase());
+  const prefixVoice = voices.find((v) =>
+    v.lang.toLowerCase().startsWith(speechLang.split('-')[0].toLowerCase())
+  );
+  if (exactVoice || prefixVoice) {
+    utterance.voice = exactVoice || prefixVoice;
+  }
+
+  utterance.onstart = () => {
+    if (onStart) onStart();
+  };
+  utterance.onend = () => {
+    if (onEnd) onEnd();
+  };
+  utterance.onerror = () => {
+    if (onError) onError('Unable to play voice audio in this browser.');
+  };
+
+  window.speechSynthesis.speak(utterance);
+  return true;
+}
+
+function startDictation(speechLang = 'en-US', { onResult, onEnd, onError } = {}) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    if (onError) onError('Voice dictation is not supported in this browser. Try Chrome or Edge.');
+    return null;
+  }
+
+  const recognition = new SpeechRec();
+  recognition.lang = speechLang;
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onresult = (event) => {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      if (event.results[i].isFinal) {
+        transcript += `${event.results[i][0].transcript}\n`;
+      }
+    }
+    if (transcript && onResult) {
+      onResult(transcript);
+    }
+  };
+
+  recognition.onerror = (event) => {
+    if (onError) {
+      const reason =
+        event?.error === 'not-allowed'
+          ? 'Microphone permission was denied. Please allow microphone access to dictate.'
+          : 'Voice dictation encountered an audio error.';
+      onError(reason);
+    }
+  };
+
+  recognition.onend = () => {
+    if (onEnd) onEnd();
+  };
+
+  recognition.start();
+  return recognition;
+}
+
+// === src/components/BrandLogo.jsx ===
+/**
+ * MediTwinX AI - Pulse Twin Shield Medical Brand Mark
+ * Combines a clinical shield silhouette with twin overlapping heartbeat/AI nodes.
+ */
+function BrandLogo({ size = 'md' }) {
+  const dim = size === 'lg' ? 'w-11 h-11' : 'w-9 h-9';
+  return (
+    <div
+      className={`${dim} rounded-xl bg-gradient-to-tr from-teal-600 via-cyan-600 to-sky-700 flex items-center justify-center text-white shadow-sm ring-1 ring-white/25 shrink-0`}
+      aria-hidden="true"
+    >
+      <svg className="w-6 h-6" viewBox="0 0 28 28" fill="none">
+        <path
+          d="M14 2.5L23 6.2V13.4C23 19.1 19.1 23.6 14 25.5C8.9 23.6 5 19.1 5 13.4V6.2L14 2.5Z"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          fill="rgba(255,255,255,0.1)"
+        />
+        <path
+          d="M7.5 14.2H10.5L12.3 10.2L14.8 18.2L16.7 13.2L18 14.2H20.5"
+          stroke="#ccfbf1"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="14" cy="7.2" r="1.3" fill="#ffffff" />
+      </svg>
+    </div>
+  );
+}
+
 // === src/components/SafetyNoticeBanner.jsx ===
-function SafetyNoticeBanner({ compact = false }) {
+function SafetyNoticeBanner({ compact = false, language = 'en' }) {
+  const t = getTranslation(language);
+  const notice = t?.safetyNotice || SAFETY_NOTICE;
+
   return (
     <div
       role="note"
       aria-label="Educational prototype safety notice"
-      className={`bg-sky-50 border-b border-sky-200 text-sky-950 ${
+      className={`bg-sky-50/95 border-b border-sky-200 text-sky-950 ${
         compact ? 'px-4 py-2 text-xs' : 'px-4 py-2.5 text-xs sm:text-sm'
       }`}
     >
@@ -1264,7 +1890,7 @@ function SafetyNoticeBanner({ compact = false }) {
             d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </svg>
-        <p className="font-medium leading-snug">{SAFETY_NOTICE}</p>
+        <p className="font-medium leading-snug">{notice}</p>
       </div>
     </div>
   );
@@ -1312,6 +1938,8 @@ function UrgentWarningCard({ matchedPhrases = [] }) {
 // === src/components/AuthScreen.jsx ===
 function AuthScreen({
   existingUsers = [],
+  language = 'en',
+  onChangeLanguage,
   onSignInLocal,
   onSelectExistingUser,
   onOpenDemo,
@@ -1319,6 +1947,7 @@ function AuthScreen({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
+  const t = getTranslation(language);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -1332,9 +1961,26 @@ function AuthScreen({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-white flex flex-col">
-      <div className="bg-sky-50 border-b border-sky-200 px-4 py-2.5 text-center text-xs sm:text-sm text-sky-950 font-medium">
-        {SAFETY_NOTICE}
+    <div className="min-h-screen medical-bg flex flex-col">
+      <SafetyNoticeBanner language={language} />
+
+      <div className="max-w-4xl w-full mx-auto px-4 sm:px-8 pt-4 flex justify-end">
+        <label htmlFor="auth-lang-select" className="sr-only">
+          Select language
+        </label>
+        <select
+          id="auth-lang-select"
+          value={language}
+          onChange={(e) => onChangeLanguage && onChangeLanguage(e.target.value)}
+          aria-label="Interface language"
+          className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white/90 text-xs font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-600 cursor-pointer"
+        >
+          {SUPPORTED_LANGUAGES.map((lang) => (
+            <option key={lang.code} value={lang.code}>
+              {lang.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
@@ -1342,30 +1988,20 @@ function AuthScreen({
           {/* Left intro & Demo CTA */}
           <section className="lg:col-span-2 bg-gradient-to-br from-teal-700 via-sky-800 to-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-lg">
             <div>
-              <div className="flex items-center gap-2.5 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
-                  <svg className="w-6 h-6 text-teal-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
+              <div className="flex items-center gap-3 mb-5">
+                <BrandLogo size="lg" />
                 <div>
                   <h1 className="text-xl font-extrabold tracking-tight">MediTwinX AI</h1>
                   <p className="text-xs text-sky-200">Educational Clinical Report Helper</p>
                 </div>
               </div>
 
-              <h2 className="text-2xl font-bold leading-snug mb-3">
-                Organize medical reports and explore plain-language summaries
-              </h2>
-              <p className="text-sm text-slate-200 leading-relaxed mb-6">
-                Upload a PDF or lab image, review and correct extracted OCR text, compare values against ranges printed on your report, and track dated trends over time.
-              </p>
+              <h2 className="text-2xl font-bold leading-snug mb-3">{t.auth.heroTitle}</h2>
+              <p className="text-sm text-slate-200 leading-relaxed mb-6">{t.auth.heroSubtitle}</p>
 
               <div className="space-y-2.5 text-xs text-sky-100 bg-white/10 rounded-xl p-4 border border-white/15">
-                <p className="font-semibold text-white">Explore without uploading real records:</p>
-                <p>
-                  The demo account contains <strong>100% fictional sample reports</strong> across multiple dates so you can explore summaries and trend charts safely.
-                </p>
+                <p className="font-semibold text-white">{t.auth.demoBoxTitle}</p>
+                <p>{t.auth.demoBoxDesc}</p>
               </div>
             </div>
 
@@ -1374,25 +2010,23 @@ function AuthScreen({
               onClick={onOpenDemo}
               className="mt-6 w-full py-3 px-4 rounded-xl bg-white text-slate-900 font-bold text-sm shadow-md hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-sky-800 transition cursor-pointer"
             >
-              Open Fictional Demo Account
+              {t.auth.openDemo}
             </button>
           </section>
 
           {/* Right Local Sign-In Form */}
-          <section className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
+          <section className="lg:col-span-3 bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
             <div>
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 mb-3">
-                Local Browser Sign-In
+                {t.auth.badge}
               </span>
-              <h2 className="text-xl font-bold text-slate-900">Sign in to organize your reports</h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Profiles and uploaded reports stay locally inside your browser—nothing is sent to an external backend or placed in URLs.
-              </p>
+              <h2 className="text-xl font-bold text-slate-900">{t.auth.signInTitle}</h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1">{t.auth.signInDesc}</p>
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
                 <div>
                   <label htmlFor="auth-name" className="block text-sm font-semibold text-slate-800 mb-1">
-                    Display Name <span className="text-rose-600">*</span>
+                    {t.auth.displayName} <span className="text-rose-600">*</span>
                   </label>
                   <input
                     id="auth-name"
@@ -1408,7 +2042,7 @@ function AuthScreen({
 
                 <div>
                   <label htmlFor="auth-email" className="block text-sm font-semibold text-slate-800 mb-1">
-                    Email or Student ID <span className="text-slate-400 font-normal">(optional)</span>
+                    {t.auth.emailOptional}
                   </label>
                   <input
                     id="auth-email"
@@ -1431,7 +2065,7 @@ function AuthScreen({
                   type="submit"
                   className="w-full py-2.5 px-4 rounded-xl bg-sky-700 text-white font-semibold text-sm hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 transition cursor-pointer"
                 >
-                  Continue with Local Profile
+                  {t.auth.continueLocal}
                 </button>
               </form>
 
@@ -1471,15 +2105,23 @@ function AuthScreen({
 }
 
 // === src/components/Navbar.jsx ===
-const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'upload', label: 'Upload Report' },
-  { id: 'history', label: 'Report History' },
-  { id: 'profile', label: 'Profile' },
-];
-
-function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
+function Navbar({
+  activeTab,
+  onChangeTab,
+  user,
+  sessionOnly,
+  language = 'en',
+  onChangeLanguage,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const t = getTranslation(language);
+
+  const navItems = [
+    { id: 'overview', label: t.nav.overview },
+    { id: 'upload', label: t.nav.upload },
+    { id: 'history', label: t.nav.history },
+    { id: 'profile', label: t.nav.profile },
+  ];
 
   const handleSelect = (id) => {
     onChangeTab(id);
@@ -1488,7 +2130,7 @@ function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-      <SafetyNoticeBanner compact />
+      <SafetyNoticeBanner compact language={language} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-3">
@@ -1498,17 +2140,13 @@ function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
             onClick={() => handleSelect('overview')}
             className="flex items-center gap-2.5 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-600 to-sky-700 flex items-center justify-center text-white shadow-sm">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
+            <BrandLogo />
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-lg tracking-tight text-slate-900">
                   MediTwinX <span className="text-sky-700">AI</span>
                 </span>
-                <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="hidden lg:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                   Educational
                 </span>
               </div>
@@ -1517,7 +2155,7 @@ function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
 
           {/* Desktop Navigation */}
           <nav aria-label="Dashboard sections" className="hidden md:flex items-center gap-1" role="tablist">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
@@ -1538,10 +2176,27 @@ function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
             })}
           </nav>
 
-          {/* Account Status & Mobile Menu Toggle */}
+          {/* Language Switcher, Account Status & Mobile Menu Toggle */}
           <div className="flex items-center gap-2">
+            <label htmlFor="header-lang-select" className="sr-only">
+              Select language
+            </label>
+            <select
+              id="header-lang-select"
+              value={language}
+              onChange={(e) => onChangeLanguage && onChangeLanguage(e.target.value)}
+              aria-label="Interface and voice language"
+              className="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-600 cursor-pointer"
+            >
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+
             {user?.isDemo ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
                 <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
                 <span>Fictional Demo</span>
               </span>
@@ -1578,7 +2233,7 @@ function Navbar({ activeTab, onChangeTab, user, sessionOnly }) {
             aria-label="Mobile navigation"
             className="md:hidden py-3 border-t border-slate-200 flex flex-col gap-1"
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
@@ -1708,15 +2363,53 @@ function MeasurementGauge({ value, refMin, refMax, status, unit }) {
   );
 }
 
-function ReportDetail({ report, onDeleteReport, onBack }) {
+function ReportDetail({
+  report,
+  language = 'en',
+  onDeleteReport,
+  onBack,
+}) {
   const [expandedId, setExpandedId] = useState(null);
   const [showRawText, setShowRawText] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
 
   if (!report) return null;
 
+  const t = getTranslation(language);
   const { analysis } = report;
   const { urgentCheck, measurements, reportFindings, aiExplanations } = analysis;
+
+  const handleToggleSpeech = () => {
+    setVoiceError('');
+    if (isSpeaking) {
+      stopSpeaking();
+      setIsSpeaking(false);
+      return;
+    }
+
+    const spokenText = [
+      report.title,
+      ...reportFindings.bullets,
+      aiExplanations.summary,
+      aiExplanations.varianceNote,
+      t.safetyNotice,
+    ].join('. ');
+
+    speakText(spokenText, getSpeechLangCode(language), {
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+      onError: (msg) => {
+        setIsSpeaking(false);
+        setVoiceError(msg);
+      },
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -1846,12 +2539,34 @@ function ReportDetail({ report, onDeleteReport, onBack }) {
 
         {/* AI-Generated Educational Explanation */}
         <section className="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-200 border border-teal-400/30">
-              AI-Generated Educational Summary
+              {t.detail.aiBadge}
             </span>
+            {isSpeechSynthesisSupported() && (
+              <button
+                type="button"
+                onClick={handleToggleSpeech}
+                aria-pressed={isSpeaking}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${
+                  isSpeaking
+                    ? 'bg-rose-500/20 border-rose-300/40 text-rose-100 hover:bg-rose-500/30'
+                    : 'bg-white/10 border-white/20 text-teal-100 hover:bg-white/20'
+                }`}
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>{isSpeaking ? t.detail.stopReading : t.detail.readAloud}</span>
+              </button>
+            )}
           </div>
-          <h3 className="text-base font-bold text-white mb-2">Plain-Language Context</h3>
+          {voiceError && (
+            <p role="alert" className="mb-2 text-xs text-rose-200 bg-rose-900/40 px-3 py-1.5 rounded-lg">
+              {voiceError}
+            </p>
+          )}
+          <h3 className="text-base font-bold text-white mb-2">{t.detail.plainContext}</h3>
           <p className="text-sm text-slate-200 leading-relaxed">{aiExplanations.summary}</p>
 
           <div className="mt-4 p-3 rounded-xl bg-white/10 border border-white/15 text-xs text-sky-100 leading-relaxed">
@@ -1881,10 +2596,10 @@ function ReportDetail({ report, onDeleteReport, onBack }) {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
             <h3 className="text-base sm:text-lg font-bold text-slate-900">
-              Extracted Measurements &amp; Stated Reference Ranges
+              {t.detail.measurementsTitle}
             </h3>
             <p className="text-xs text-slate-500">
-              Reference intervals can vary by laboratory, equipment, age, and patient context. Select any measurement for educational notes.
+              {t.detail.measurementsSub}
             </p>
           </div>
         </div>
@@ -1934,7 +2649,7 @@ function ReportDetail({ report, onDeleteReport, onBack }) {
                             </strong>
                           ) : (
                             <span className="italic text-slate-500">
-                              No reference range printed on report
+                              {t.detail.noRangePrinted}
                             </span>
                           )}
                         </p>
@@ -1945,7 +2660,7 @@ function ReportDetail({ report, onDeleteReport, onBack }) {
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${style.badge}`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
-                          {m.statusLabel}
+                          {t.detail.statusLabels[m.status] || m.statusLabel}
                         </span>
                         <span className="text-xs text-slate-400" aria-hidden="true">
                           {isOpen ? '▲' : '▼'}
@@ -2228,9 +2943,11 @@ function OverviewSection({
   reports,
   trendSeriesList,
   sessionOnly,
+  language = 'en',
   onNavigate,
   onViewReport,
 }) {
+  const t = getTranslation(language);
   const sorted = [...reports].sort((a, b) =>
     (b.reportDate || b.uploadedAt || '').localeCompare(a.reportDate || a.uploadedAt || '')
   );
@@ -2253,16 +2970,16 @@ function OverviewSection({
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Welcome, {user?.name}
+                {t.overview.welcome}, {user?.name}
               </h1>
               {user?.isDemo && (
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                  Demo Mode — Fictional Sample Data
+                  {t.overview.demoBadge}
                 </span>
               )}
             </div>
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Organize your lab reports, review OCR-extracted text before analysis, and explore cautious plain-language explanations alongside dated measurement trends.
+              {t.overview.subtitle}
             </p>
           </div>
 
@@ -2272,14 +2989,14 @@ function OverviewSection({
               onClick={() => onNavigate('upload')}
               className="px-4 py-2.5 rounded-xl bg-sky-700 text-white text-sm font-semibold hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 transition cursor-pointer"
             >
-              + Upload New Report
+              {t.overview.uploadCta}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('history')}
               className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 transition cursor-pointer"
             >
-              View History &amp; Trends
+              {t.overview.historyCta}
             </button>
           </div>
         </div>
@@ -2293,7 +3010,7 @@ function OverviewSection({
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Dashboard summary metrics">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Stored Reports
+            {t.overview.storedReports}
           </p>
           <p className="text-3xl font-extrabold text-slate-900 mt-1">{reports.length}</p>
           <p className="text-xs text-slate-500 mt-1">
@@ -2303,7 +3020,7 @@ function OverviewSection({
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Extracted Measurements
+            {t.overview.extractedMeasurements}
           </p>
           <p className="text-3xl font-extrabold text-slate-900 mt-1">{totalMeasurements}</p>
           <p className="text-xs text-slate-500 mt-1">Across all active reports</p>
@@ -2311,7 +3028,7 @@ function OverviewSection({
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Latest Outside Range
+            {t.overview.latestOutside}
           </p>
           <p
             className={`text-3xl font-extrabold mt-1 ${
@@ -2329,7 +3046,7 @@ function OverviewSection({
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Trendable Markers
+            {t.overview.trendableMarkers}
           </p>
           <p className="text-3xl font-extrabold text-sky-700 mt-1">
             {trendSeriesList.length}
@@ -2429,11 +3146,14 @@ function OverviewSection({
 }
 
 // === src/components/UploadSection.jsx ===
-function UploadSection({ onSaveAnalyzedReport }) {
+function UploadSection({ language = 'en', onSaveAnalyzedReport }) {
   const fileInputRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const t = getTranslation(language);
 
   const [dragActive, setDragActive] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isDictating, setIsDictating] = useState(false);
   const [progress, setProgress] = useState({ percent: 0, stage: '', detail: '' });
   const [errorMsg, setErrorMsg] = useState('');
   const [warningMsg, setWarningMsg] = useState('');
@@ -2451,10 +3171,56 @@ function UploadSection({ onSaveAnalyzedReport }) {
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // Ignore stop errors on unmount
+        }
+      }
     };
   }, [previewUrl]);
 
+  const stopVoiceDictation = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      recognitionRef.current = null;
+    }
+    setIsDictating(false);
+  };
+
+  const handleToggleDictation = () => {
+    if (isDictating) {
+      stopVoiceDictation();
+      return;
+    }
+    setErrorMsg('');
+    const rec = startDictation(getSpeechLangCode(language), {
+      onResult: (chunk) => {
+        setEditableText((prev) => (prev ? `${prev.trimEnd()}\n${chunk.trim()}` : chunk.trim()));
+      },
+      onEnd: () => {
+        setIsDictating(false);
+        recognitionRef.current = null;
+      },
+      onError: (msg) => {
+        setIsDictating(false);
+        recognitionRef.current = null;
+        setErrorMsg(msg);
+      },
+    });
+    if (rec) {
+      recognitionRef.current = rec;
+      setIsDictating(true);
+    }
+  };
+
   const resetUploadState = () => {
+    stopVoiceDictation();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl('');
     setSourceFileName('');
@@ -2568,10 +3334,10 @@ function UploadSection({ onSaveAnalyzedReport }) {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-              Upload &amp; Review Medical Report
+              {t.upload.title}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Upload a PDF or image. MediTwinX AI extracts the text locally so you can verify and correct any OCR errors before generating an educational summary.
+              {t.upload.subtitle}
             </p>
           </div>
           <ol className="flex items-center gap-2 text-xs font-semibold shrink-0" aria-label="Upload workflow steps">
@@ -2635,10 +3401,10 @@ function UploadSection({ onSaveAnalyzedReport }) {
             </div>
 
             <h2 className="text-base font-bold text-slate-900">
-              Drag and drop a medical report PDF or image
+              {t.upload.dropTitle}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Supports PDF, PNG, JPG, JPEG, WEBP, and BMP up to 15 MB.
+              {t.upload.dropSub}
             </p>
 
             <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -2655,7 +3421,7 @@ function UploadSection({ onSaveAnalyzedReport }) {
                   isProcessing ? 'opacity-50 pointer-events-none' : ''
                 }`}
               >
-                Choose File from Device
+                {t.upload.chooseFile}
               </label>
 
               <button
@@ -2664,7 +3430,7 @@ function UploadSection({ onSaveAnalyzedReport }) {
                 disabled={isProcessing}
                 className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 transition cursor-pointer"
               >
-                Paste or Type Text Manually
+                {t.upload.pasteManual}
               </button>
             </div>
           </div>
@@ -2818,9 +3584,28 @@ function UploadSection({ onSaveAnalyzedReport }) {
             )}
 
             <div className="space-y-2">
-              <label htmlFor="extracted-text-editor" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Extracted Report Text (Editable)
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="extracted-text-editor" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Extracted Report Text (Editable)
+                </label>
+                {isSpeechRecognitionSupported() && (
+                  <button
+                    type="button"
+                    onClick={handleToggleDictation}
+                    aria-pressed={isDictating}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                      isDictating
+                        ? 'bg-rose-50 border-rose-300 text-rose-800 animate-pulse'
+                        : 'bg-sky-50 border-sky-200 text-sky-800 hover:bg-sky-100'
+                    }`}
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                    <span>{isDictating ? t.upload.stopDictateBtn : t.upload.dictateBtn}</span>
+                  </button>
+                )}
+              </div>
               <textarea
                 id="extracted-text-editor"
                 rows={13}
@@ -2847,7 +3632,7 @@ function UploadSection({ onSaveAnalyzedReport }) {
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 transition cursor-pointer"
             >
-              Analyze &amp; Save Report →
+              {t.upload.analyzeSave}
             </button>
           </div>
         </form>
@@ -2862,6 +3647,7 @@ function HistorySection({
   trendSeriesList,
   singlePointMarkers,
   selectedReportId,
+  language = 'en',
   onSelectReport,
   onDeleteReport,
   onNavigateToUpload,
@@ -2869,6 +3655,7 @@ function HistorySection({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTrendKey, setSelectedTrendKey] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const t = getTranslation(language);
 
   useEffect(() => {
     if (trendSeriesList.length > 0) {
@@ -2886,6 +3673,7 @@ function HistorySection({
     return (
       <ReportDetail
         report={activeReport}
+        language={language}
         onDeleteReport={onDeleteReport}
         onBack={() => onSelectReport(null)}
       />
@@ -2917,9 +3705,9 @@ function HistorySection({
       <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Report History</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t.history.title}</h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Select any report to view its extracted measurements, stated reference comparisons, and plain-language summary.
+              {t.history.subtitle}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -2999,7 +3787,7 @@ function HistorySection({
                       onClick={() => onSelectReport(rep.id)}
                       className="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold hover:bg-sky-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 cursor-pointer"
                     >
-                      View Summary
+                      {t.history.viewSummary}
                     </button>
                     {confirmDeleteId === rep.id ? (
                       <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-xl px-2 py-1">
@@ -3045,10 +3833,10 @@ function HistorySection({
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                Dated Measurement Trends
+                {t.history.trendsTitle}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                Trend charts appear only when two or more dated results exist for the same measurement and unit.
+                {t.history.trendsSub}
               </p>
             </div>
 
@@ -3098,6 +3886,8 @@ function ProfileSection({
   user,
   reports,
   sessionOnly,
+  language = 'en',
+  onChangeLanguage,
   onToggleSessionOnly,
   onDeleteReport,
   onDeleteAllReports,
@@ -3107,6 +3897,7 @@ function ProfileSection({
 }) {
   const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [confirmDeleteAcct, setConfirmDeleteAcct] = useState(false);
+  const t = getTranslation(language);
 
   return (
     <div className="space-y-6">
@@ -3116,7 +3907,7 @@ function ProfileSection({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-                Profile &amp; Privacy Controls
+                {t.profile.title}
               </h1>
               {user?.isDemo ? (
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
@@ -3137,14 +3928,14 @@ function ProfileSection({
             onClick={onSignOut}
             className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 cursor-pointer self-start sm:self-auto"
           >
-            Sign Out / Switch Account
+            {t.profile.signOut}
           </button>
         </div>
       </section>
 
       {/* What is Stored & Privacy Safeguards */}
       <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">What MediTwinX AI Stores</h2>
+        <h2 className="text-lg font-bold text-slate-900">{t.profile.whatStored}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <h3 className="font-bold text-slate-900">Stored Locally in Your Browser</h3>
@@ -3162,6 +3953,30 @@ function ProfileSection({
               <li>Original PDF/image binary files are not stored after text extraction</li>
             </ul>
           </div>
+        </div>
+
+        {/* Language & Voice Preference */}
+        <div className="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <label htmlFor="profile-lang-select" className="text-sm font-bold text-slate-900 block">
+              {t.profile.languagePref}
+            </label>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Changes dashboard labels, safety notice, voice read-aloud, and voice dictation language.
+            </p>
+          </div>
+          <select
+            id="profile-lang-select"
+            value={language}
+            onChange={(e) => onChangeLanguage && onChangeLanguage(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600 cursor-pointer shrink-0"
+          >
+            {SUPPORTED_LANGUAGES.map((lang) => (
+              <option key={lang.code} value={lang.code}>
+                {lang.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Session-Only Mode Toggle */}
@@ -3377,6 +4192,7 @@ function App() {
   const [user, setUser] = useState(() => loadActiveSession());
   const [localUsers, setLocalUsers] = useState(() => loadLocalUsers());
   const [sessionOnly, setSessionOnly] = useState(() => getPrivacyPreferences().sessionOnly);
+  const [language, setLanguage] = useState(() => getLanguagePreference());
   const [reports, setReports] = useState([]);
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedReportId, setSelectedReportId] = useState(null);
@@ -3445,10 +4261,17 @@ function App() {
   };
 
   const handleSignOut = () => {
+    stopSpeaking();
     saveActiveSession(null);
     setUser(null);
     setSelectedReportId(null);
     setActiveTab('overview');
+  };
+
+  const handleChangeLanguage = (langCode) => {
+    stopSpeaking();
+    setLanguage(langCode);
+    setLanguagePreference(langCode);
   };
 
   const handleSaveAnalyzedReport = (payload) => {
@@ -3525,6 +4348,7 @@ function App() {
   };
 
   const handleNavigateTab = (tab) => {
+    stopSpeaking();
     setActiveTab(tab);
     setStatusBanner('');
     if (tab !== 'history') {
@@ -3536,6 +4360,8 @@ function App() {
     return (
       <AuthScreen
         existingUsers={localUsers}
+        language={language}
+        onChangeLanguage={handleChangeLanguage}
         onSignInLocal={handleSignInLocal}
         onSelectExistingUser={handleSelectExistingUser}
         onOpenDemo={handleOpenDemo}
@@ -3544,12 +4370,14 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen medical-bg text-slate-900 flex flex-col font-sans">
       <Navbar
         activeTab={activeTab}
         onChangeTab={handleNavigateTab}
         user={user}
         sessionOnly={sessionOnly}
+        language={language}
+        onChangeLanguage={handleChangeLanguage}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
@@ -3576,6 +4404,7 @@ function App() {
             reports={reports}
             trendSeriesList={trendSeriesList}
             sessionOnly={sessionOnly}
+            language={language}
             onNavigate={handleNavigateTab}
             onViewReport={(id) => {
               setSelectedReportId(id);
@@ -3585,7 +4414,10 @@ function App() {
         )}
 
         {activeTab === 'upload' && (
-          <UploadSection onSaveAnalyzedReport={handleSaveAnalyzedReport} />
+          <UploadSection
+            language={language}
+            onSaveAnalyzedReport={handleSaveAnalyzedReport}
+          />
         )}
 
         {activeTab === 'history' && (
@@ -3594,6 +4426,7 @@ function App() {
             trendSeriesList={trendSeriesList}
             singlePointMarkers={singlePointMarkers}
             selectedReportId={selectedReportId}
+            language={language}
             onSelectReport={setSelectedReportId}
             onDeleteReport={handleDeleteReport}
             onNavigateToUpload={() => handleNavigateTab('upload')}
@@ -3605,6 +4438,8 @@ function App() {
             user={user}
             reports={reports}
             sessionOnly={sessionOnly}
+            language={language}
+            onChangeLanguage={handleChangeLanguage}
             onToggleSessionOnly={handleToggleSessionOnly}
             onDeleteReport={handleDeleteReport}
             onDeleteAllReports={handleDeleteAllReports}

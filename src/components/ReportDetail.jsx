@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { getSpeechLangCode, getTranslation } from '../data/i18n';
+import { isSpeechSynthesisSupported, speakText, stopSpeaking } from '../utils/voice';
 import { UrgentWarningCard } from './SafetyNoticeBanner';
 
 const STATUS_STYLES = {
@@ -84,15 +86,53 @@ function MeasurementGauge({ value, refMin, refMax, status, unit }) {
   );
 }
 
-export default function ReportDetail({ report, onDeleteReport, onBack }) {
+export default function ReportDetail({
+  report,
+  language = 'en',
+  onDeleteReport,
+  onBack,
+}) {
   const [expandedId, setExpandedId] = useState(null);
   const [showRawText, setShowRawText] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
 
   if (!report) return null;
 
+  const t = getTranslation(language);
   const { analysis } = report;
   const { urgentCheck, measurements, reportFindings, aiExplanations } = analysis;
+
+  const handleToggleSpeech = () => {
+    setVoiceError('');
+    if (isSpeaking) {
+      stopSpeaking();
+      setIsSpeaking(false);
+      return;
+    }
+
+    const spokenText = [
+      report.title,
+      ...reportFindings.bullets,
+      aiExplanations.summary,
+      aiExplanations.varianceNote,
+      t.safetyNotice,
+    ].join('. ');
+
+    speakText(spokenText, getSpeechLangCode(language), {
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+      onError: (msg) => {
+        setIsSpeaking(false);
+        setVoiceError(msg);
+      },
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -222,12 +262,34 @@ export default function ReportDetail({ report, onDeleteReport, onBack }) {
 
         {/* AI-Generated Educational Explanation */}
         <section className="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-200 border border-teal-400/30">
-              AI-Generated Educational Summary
+              {t.detail.aiBadge}
             </span>
+            {isSpeechSynthesisSupported() && (
+              <button
+                type="button"
+                onClick={handleToggleSpeech}
+                aria-pressed={isSpeaking}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${
+                  isSpeaking
+                    ? 'bg-rose-500/20 border-rose-300/40 text-rose-100 hover:bg-rose-500/30'
+                    : 'bg-white/10 border-white/20 text-teal-100 hover:bg-white/20'
+                }`}
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>{isSpeaking ? t.detail.stopReading : t.detail.readAloud}</span>
+              </button>
+            )}
           </div>
-          <h3 className="text-base font-bold text-white mb-2">Plain-Language Context</h3>
+          {voiceError && (
+            <p role="alert" className="mb-2 text-xs text-rose-200 bg-rose-900/40 px-3 py-1.5 rounded-lg">
+              {voiceError}
+            </p>
+          )}
+          <h3 className="text-base font-bold text-white mb-2">{t.detail.plainContext}</h3>
           <p className="text-sm text-slate-200 leading-relaxed">{aiExplanations.summary}</p>
 
           <div className="mt-4 p-3 rounded-xl bg-white/10 border border-white/15 text-xs text-sky-100 leading-relaxed">
@@ -257,10 +319,10 @@ export default function ReportDetail({ report, onDeleteReport, onBack }) {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
             <h3 className="text-base sm:text-lg font-bold text-slate-900">
-              Extracted Measurements &amp; Stated Reference Ranges
+              {t.detail.measurementsTitle}
             </h3>
             <p className="text-xs text-slate-500">
-              Reference intervals can vary by laboratory, equipment, age, and patient context. Select any measurement for educational notes.
+              {t.detail.measurementsSub}
             </p>
           </div>
         </div>
@@ -310,7 +372,7 @@ export default function ReportDetail({ report, onDeleteReport, onBack }) {
                             </strong>
                           ) : (
                             <span className="italic text-slate-500">
-                              No reference range printed on report
+                              {t.detail.noRangePrinted}
                             </span>
                           )}
                         </p>
@@ -321,7 +383,7 @@ export default function ReportDetail({ report, onDeleteReport, onBack }) {
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${style.badge}`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
-                          {m.statusLabel}
+                          {t.detail.statusLabels[m.status] || m.statusLabel}
                         </span>
                         <span className="text-xs text-slate-400" aria-hidden="true">
                           {isOpen ? '▲' : '▼'}

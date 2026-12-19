@@ -1,12 +1,16 @@
 import React from 'react';
 import { SAFETY_NOTICE } from '../data/demoData';
+import { getTranslation } from '../data/i18n';
 
-export function SafetyNoticeBanner({ compact = false }) {
+export function SafetyNoticeBanner({ compact = false, language = 'en' }) {
+  const t = getTranslation(language);
+  const notice = t?.safetyNotice || SAFETY_NOTICE;
+
   return (
     <div
       role="note"
       aria-label="Educational prototype safety notice"
-      className={`bg-sky-50 border-b border-sky-200 text-sky-950 ${
+      className={`bg-sky-50/95 border-b border-sky-200 text-sky-950 ${
         compact ? 'px-4 py-2 text-xs' : 'px-4 py-2.5 text-xs sm:text-sm'
       }`}
     >
@@ -25,7 +29,7 @@ export function SafetyNoticeBanner({ compact = false }) {
             d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </svg>
-        <p className="font-medium leading-snug">{SAFETY_NOTICE}</p>
+        <p className="font-medium leading-snug">{notice}</p>
       </div>
     </div>
   );

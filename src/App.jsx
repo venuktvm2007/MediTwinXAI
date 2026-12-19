@@ -4,6 +4,7 @@ import { buildEducationalAnalysis } from './utils/reportParser';
 import {
   clearUserReportsStorage,
   deleteLocalUserAccount,
+  getLanguagePreference,
   getPrivacyPreferences,
   loadActiveSession,
   loadLocalUsers,
@@ -11,8 +12,10 @@ import {
   saveActiveSession,
   saveLocalUser,
   saveUserReports,
+  setLanguagePreference,
   setPrivacyPreferences,
 } from './utils/storage';
+import { stopSpeaking } from './utils/voice';
 import AuthScreen from './components/AuthScreen';
 import Navbar from './components/Navbar';
 import OverviewSection from './components/OverviewSection';
@@ -82,6 +85,7 @@ export default function App() {
   const [user, setUser] = useState(() => loadActiveSession());
   const [localUsers, setLocalUsers] = useState(() => loadLocalUsers());
   const [sessionOnly, setSessionOnly] = useState(() => getPrivacyPreferences().sessionOnly);
+  const [language, setLanguage] = useState(() => getLanguagePreference());
   const [reports, setReports] = useState([]);
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedReportId, setSelectedReportId] = useState(null);
@@ -150,10 +154,17 @@ export default function App() {
   };
 
   const handleSignOut = () => {
+    stopSpeaking();
     saveActiveSession(null);
     setUser(null);
     setSelectedReportId(null);
     setActiveTab('overview');
+  };
+
+  const handleChangeLanguage = (langCode) => {
+    stopSpeaking();
+    setLanguage(langCode);
+    setLanguagePreference(langCode);
   };
 
   const handleSaveAnalyzedReport = (payload) => {
@@ -230,6 +241,7 @@ export default function App() {
   };
 
   const handleNavigateTab = (tab) => {
+    stopSpeaking();
     setActiveTab(tab);
     setStatusBanner('');
     if (tab !== 'history') {
@@ -241,6 +253,8 @@ export default function App() {
     return (
       <AuthScreen
         existingUsers={localUsers}
+        language={language}
+        onChangeLanguage={handleChangeLanguage}
         onSignInLocal={handleSignInLocal}
         onSelectExistingUser={handleSelectExistingUser}
         onOpenDemo={handleOpenDemo}
@@ -249,12 +263,14 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen medical-bg text-slate-900 flex flex-col font-sans">
       <Navbar
         activeTab={activeTab}
         onChangeTab={handleNavigateTab}
         user={user}
         sessionOnly={sessionOnly}
+        language={language}
+        onChangeLanguage={handleChangeLanguage}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
@@ -281,6 +297,7 @@ export default function App() {
             reports={reports}
             trendSeriesList={trendSeriesList}
             sessionOnly={sessionOnly}
+            language={language}
             onNavigate={handleNavigateTab}
             onViewReport={(id) => {
               setSelectedReportId(id);
@@ -290,7 +307,10 @@ export default function App() {
         )}
 
         {activeTab === 'upload' && (
-          <UploadSection onSaveAnalyzedReport={handleSaveAnalyzedReport} />
+          <UploadSection
+            language={language}
+            onSaveAnalyzedReport={handleSaveAnalyzedReport}
+          />
         )}
 
         {activeTab === 'history' && (
@@ -299,6 +319,7 @@ export default function App() {
             trendSeriesList={trendSeriesList}
             singlePointMarkers={singlePointMarkers}
             selectedReportId={selectedReportId}
+            language={language}
             onSelectReport={setSelectedReportId}
             onDeleteReport={handleDeleteReport}
             onNavigateToUpload={() => handleNavigateTab('upload')}
@@ -310,6 +331,8 @@ export default function App() {
             user={user}
             reports={reports}
             sessionOnly={sessionOnly}
+            language={language}
+            onChangeLanguage={handleChangeLanguage}
             onToggleSessionOnly={handleToggleSessionOnly}
             onDeleteReport={handleDeleteReport}
             onDeleteAllReports={handleDeleteAllReports}

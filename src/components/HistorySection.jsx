@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getTranslation } from '../data/i18n';
 import ReportDetail from './ReportDetail';
 import TrendChart from './TrendChart';
 
@@ -7,6 +8,7 @@ export default function HistorySection({
   trendSeriesList,
   singlePointMarkers,
   selectedReportId,
+  language = 'en',
   onSelectReport,
   onDeleteReport,
   onNavigateToUpload,
@@ -14,6 +16,7 @@ export default function HistorySection({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTrendKey, setSelectedTrendKey] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const t = getTranslation(language);
 
   useEffect(() => {
     if (trendSeriesList.length > 0) {
@@ -31,6 +34,7 @@ export default function HistorySection({
     return (
       <ReportDetail
         report={activeReport}
+        language={language}
         onDeleteReport={onDeleteReport}
         onBack={() => onSelectReport(null)}
       />
@@ -62,9 +66,9 @@ export default function HistorySection({
       <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Report History</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t.history.title}</h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Select any report to view its extracted measurements, stated reference comparisons, and plain-language summary.
+              {t.history.subtitle}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -144,7 +148,7 @@ export default function HistorySection({
                       onClick={() => onSelectReport(rep.id)}
                       className="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold hover:bg-sky-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 cursor-pointer"
                     >
-                      View Summary
+                      {t.history.viewSummary}
                     </button>
                     {confirmDeleteId === rep.id ? (
                       <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-xl px-2 py-1">
@@ -190,10 +194,10 @@ export default function HistorySection({
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                Dated Measurement Trends
+                {t.history.trendsTitle}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                Trend charts appear only when two or more dated results exist for the same measurement and unit.
+                {t.history.trendsSub}
               </p>
             </div>
 

@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
+import { getTranslation, SUPPORTED_LANGUAGES } from '../data/i18n';
 
 export default function ProfileSection({
   user,
   reports,
   sessionOnly,
+  language = 'en',
+  onChangeLanguage,
   onToggleSessionOnly,
   onDeleteReport,
   onDeleteAllReports,
@@ -13,6 +16,7 @@ export default function ProfileSection({
 }) {
   const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [confirmDeleteAcct, setConfirmDeleteAcct] = useState(false);
+  const t = getTranslation(language);
 
   return (
     <div className="space-y-6">
@@ -22,7 +26,7 @@ export default function ProfileSection({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-                Profile &amp; Privacy Controls
+                {t.profile.title}
               </h1>
               {user?.isDemo ? (
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
@@ -43,14 +47,14 @@ export default function ProfileSection({
             onClick={onSignOut}
             className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 cursor-pointer self-start sm:self-auto"
           >
-            Sign Out / Switch Account
+            {t.profile.signOut}
           </button>
         </div>
       </section>
 
       {/* What is Stored & Privacy Safeguards */}
       <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">What MediTwinX AI Stores</h2>
+        <h2 className="text-lg font-bold text-slate-900">{t.profile.whatStored}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <h3 className="font-bold text-slate-900">Stored Locally in Your Browser</h3>
@@ -68,6 +72,30 @@ export default function ProfileSection({
               <li>Original PDF/image binary files are not stored after text extraction</li>
             </ul>
           </div>
+        </div>
+
+        {/* Language & Voice Preference */}
+        <div className="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <label htmlFor="profile-lang-select" className="text-sm font-bold text-slate-900 block">
+              {t.profile.languagePref}
+            </label>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Changes dashboard labels, safety notice, voice read-aloud, and voice dictation language.
+            </p>
+          </div>
+          <select
+            id="profile-lang-select"
+            value={language}
+            onChange={(e) => onChangeLanguage && onChangeLanguage(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600 cursor-pointer shrink-0"
+          >
+            {SUPPORTED_LANGUAGES.map((lang) => (
+              <option key={lang.code} value={lang.code}>
+                {lang.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Session-Only Mode Toggle */}

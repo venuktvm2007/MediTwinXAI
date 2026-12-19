@@ -1,17 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SAMPLE_OCR_PRESETS } from '../data/demoData';
+import { getSpeechLangCode, getTranslation } from '../data/i18n';
 import {
   ACCEPTED_EXTENSIONS,
   extractReportFromFile,
   generateSampleReportImageFile,
 } from '../utils/fileExtractor';
 import { extractReportDate } from '../utils/reportParser';
+import { isSpeechRecognitionSupported, startDictation } from '../utils/voice';
 
-export default function UploadSection({ onSaveAnalyzedReport }) {
+export default function UploadSection({ language = 'en', onSaveAnalyzedReport }) {
   const fileInputRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const t = getTranslation(language);
 
   const [dragActive, setDragActive] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isDictating, setIsDictating] = useState(false);
   const [progress, setProgress] = useState({ percent: 0, stage: '', detail: '' });
   const [errorMsg, setErrorMsg] = useState('');
   const [warningMsg, setWarningMsg] = useState('');
@@ -29,10 +34,56 @@ export default function UploadSection({ onSaveAnalyzedReport }) {
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // Ignore stop errors on unmount
+        }
+      }
     };
   }, [previewUrl]);
 
+  const stopVoiceDictation = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      recognitionRef.current = null;
+    }
+    setIsDictating(false);
+  };
+
+  const handleToggleDictation = () => {
+    if (isDictating) {
+      stopVoiceDictation();
+      return;
+    }
+    setErrorMsg('');
+    const rec = startDictation(getSpeechLangCode(language), {
+      onResult: (chunk) => {
+        setEditableText((prev) => (prev ? `${prev.trimEnd()}\n${chunk.trim()}` : chunk.trim()));
+      },
+      onEnd: () => {
+        setIsDictating(false);
+        recognitionRef.current = null;
+      },
+      onError: (msg) => {
+        setIsDictating(false);
+        recognitionRef.current = null;
+        setErrorMsg(msg);
+      },
+    });
+    if (rec) {
+      recognitionRef.current = rec;
+      setIsDictating(true);
+    }
+  };
+
   const resetUploadState = () => {
+    stopVoiceDictation();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl('');
     setSourceFileName('');
@@ -146,10 +197,10 @@ export default function UploadSection({ onSaveAnalyzedReport }) {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-              Upload &amp; Review Medical Report
+              {t.upload.title}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Upload a PDF or image. MediTwinX AI extracts the text locally so you can verify and correct any OCR errors before generating an educational summary.
+              {t.upload.subtitle}
             </p>
           </div>
           <ol className="flex items-center gap-2 text-xs font-semibold shrink-0" aria-label="Upload workflow steps">
@@ -213,10 +264,10 @@ export default function UploadSection({ onSaveAnalyzedReport }) {
             </div>
 
             <h2 className="text-base font-bold text-slate-900">
-              Drag and drop a medical report PDF or image
+              {t.upload.dropTitle}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Supports PDF, PNG, JPG, JPEG, WEBP, and BMP up to 15 MB.
+              {t.upload.dropSub}
             </p>
 
             <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -233,7 +284,7 @@ export default function UploadSection({ onSaveAnalyzedReport }) {
                   isProcessing ? 'opacity-50 pointer-events-none' : ''
                 }`}
               >
-                Choose File from Device
+                {t.upload.chooseFile}
               </label>
 
               <button
@@ -242,7 +293,7 @@ export default function UploadSection({ onSaveAnalyzedReport }) {
                 disabled={isProcessing}
                 className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 transition cursor-pointer"
               >
-                Paste or Type Text Manually
+                {t.upload.pasteManual}
               </button>
             </div>
           </div>
@@ -396,9 +447,28 @@ export default function UploadSection({ onSaveAnalyzedReport }) {
             )}
 
             <div className="space-y-2">
-              <label htmlFor="extracted-text-editor" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Extracted Report Text (Editable)
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="extracted-text-editor" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Extracted Report Text (Editable)
+                </label>
+                {isSpeechRecognitionSupported() && (
+                  <button
+                    type="button"
+                    onClick={handleToggleDictation}
+                    aria-pressed={isDictating}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                      isDictating
+                        ? 'bg-rose-50 border-rose-300 text-rose-800 animate-pulse'
+                        : 'bg-sky-50 border-sky-200 text-sky-800 hover:bg-sky-100'
+                    }`}
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                    <span>{isDictating ? t.upload.stopDictateBtn : t.upload.dictateBtn}</span>
+                  </button>
+                )}
+              </div>
               <textarea
                 id="extracted-text-editor"
                 rows={13}
@@ -425,7 +495,7 @@ export default function UploadSection({ onSaveAnalyzedReport }) {
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 transition cursor-pointer"
             >
-              Analyze &amp; Save Report →
+              {t.upload.analyzeSave}
             </button>
           </div>
         </form>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { getTranslation } from '../data/i18n';
 import { UrgentWarningCard } from './SafetyNoticeBanner';
 
 export default function OverviewSection({
@@ -6,9 +7,11 @@ export default function OverviewSection({
   reports,
   trendSeriesList,
   sessionOnly,
+  language = 'en',
   onNavigate,
   onViewReport,
 }) {
+  const t = getTranslation(language);
   const sorted = [...reports].sort((a, b) =>
     (b.reportDate || b.uploadedAt || '').localeCompare(a.reportDate || a.uploadedAt || '')
   );
@@ -31,16 +34,16 @@ export default function OverviewSection({
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Welcome, {user?.name}
+                {t.overview.welcome}, {user?.name}
               </h1>
               {user?.isDemo && (
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                  Demo Mode — Fictional Sample Data
+                  {t.overview.demoBadge}
                 </span>
               )}
             </div>
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Organize your lab reports, review OCR-extracted text before analysis, and explore cautious plain-language explanations alongside dated measurement trends.
+              {t.overview.subtitle}
             </p>
           </div>
 
@@ -50,14 +53,14 @@ export default function OverviewSection({
               onClick={() => onNavigate('upload')}
               className="px-4 py-2.5 rounded-xl bg-sky-700 text-white text-sm font-semibold hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 transition cursor-pointer"
             >
-              + Upload New Report
+              {t.overview.uploadCta}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('history')}
               className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 transition cursor-pointer"
             >
-              View History &amp; Trends
+              {t.overview.historyCta}
             </button>
           </div>
         </div>
@@ -71,7 +74,7 @@ export default function OverviewSection({
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Dashboard summary metrics">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Stored Reports
+            {t.overview.storedReports}
           </p>
           <p className="text-3xl font-extrabold text-slate-900 mt-1">{reports.length}</p>
           <p className="text-xs text-slate-500 mt-1">
@@ -81,7 +84,7 @@ export default function OverviewSection({
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Extracted Measurements
+            {t.overview.extractedMeasurements}
           </p>
           <p className="text-3xl font-extrabold text-slate-900 mt-1">{totalMeasurements}</p>
           <p className="text-xs text-slate-500 mt-1">Across all active reports</p>
@@ -89,7 +92,7 @@ export default function OverviewSection({
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Latest Outside Range
+            {t.overview.latestOutside}
           </p>
           <p
             className={`text-3xl font-extrabold mt-1 ${
@@ -107,7 +110,7 @@ export default function OverviewSection({
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Trendable Markers
+            {t.overview.trendableMarkers}
           </p>
           <p className="text-3xl font-extrabold text-sky-700 mt-1">
             {trendSeriesList.length}

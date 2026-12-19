@@ -12,6 +12,23 @@ const SESSION_KEY = 'meditwinxai_active_session_v2';
 const USERS_KEY = 'meditwinxai_local_users_v2';
 const REPORTS_PREFIX = 'meditwinxai_reports_v2_';
 const PRIVACY_PREF_KEY = 'meditwinxai_privacy_pref_v2';
+const LANG_PREF_KEY = 'meditwinxai_lang_pref_v2';
+
+export function getLanguagePreference() {
+  try {
+    return window.localStorage.getItem(LANG_PREF_KEY) || 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+export function setLanguagePreference(langCode) {
+  try {
+    window.localStorage.setItem(LANG_PREF_KEY, langCode || 'en');
+  } catch {
+    // Ignore storage errors safely
+  }
+}
 
 function safeParse(raw, fallback) {
   if (!raw) return fallback;
