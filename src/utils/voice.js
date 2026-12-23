@@ -1,9 +1,9 @@
 /**
  * MediTwinX AI - Client-Side Voice Utilities (Web Speech API)
  *
- * - Text-to-Speech (TTS) via window.speechSynthesis
- * - Speech-to-Text Dictation via SpeechRecognition / webkitSpeechRecognition
- * - Purely browser-local; gracefully reports unavailability if unsupported.
+ * - Waits for asynchronous speechSynthesis.getVoices() loading (voiceschanged)
+ * - Selects an exact or prefix-matched voice for the chosen language (e.g., ta-IN)
+ * - Never silently falls back to an English voice for non-English scripts
  */
 
 export function isSpeechSynthesisSupported() {
@@ -25,25 +25,56 @@ export function stopSpeaking() {
   }
 }
 
-export function speakText(text, speechLang = 'en-US', { onStart, onEnd, onError } = {}) {
+function getVoicesAsync() {
+  return new Promise((resolve) => {
+    const existing = window.speechSynthesis.getVoices() || [];
+    if (existing.length > 0) {
+      resolve(existing);
+      return;
+    }
+
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      window.speechSynthesis.removeEventListener('voiceschanged', finish);
+      resolve(window.speechSynthesis.getVoices() || []);
+    };
+
+    window.speechSynthesis.addEventListener('voiceschanged', finish);
+    setTimeout(finish, 450);
+  });
+}
+
+export async function speakText(text, speechLang = 'en-US', { onStart, onEnd, onError } = {}) {
   if (!isSpeechSynthesisSupported()) {
     if (onError) onError('Text-to-speech is not supported in this browser.');
     return false;
   }
 
   stopSpeaking();
+  const voices = await getVoicesAsync();
+  const langPrefix = speechLang.split('-')[0].toLowerCase();
+
+  const exactVoice = voices.find((v) => v.lang.toLowerCase() === speechLang.toLowerCase());
+  const prefixVoice = voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix));
+  const chosenVoice = exactVoice || prefixVoice || null;
+
+  if (!chosenVoice && langPrefix !== 'en') {
+    if (onError) {
+      onError(
+        `No voice pack for "${speechLang}" is installed on this browser/Windows device. Text explanations are shown in your selected language; to hear ${speechLang} audio, add the language Speech pack in Windows Settings or use Google Chrome online voices.`
+      );
+    }
+    return false;
+  }
+
   const utterance = new window.SpeechSynthesisUtterance(text);
   utterance.lang = speechLang;
-  utterance.rate = 0.96;
+  utterance.rate = 0.95;
   utterance.pitch = 1.0;
-
-  const voices = window.speechSynthesis.getVoices() || [];
-  const exactVoice = voices.find((v) => v.lang.toLowerCase() === speechLang.toLowerCase());
-  const prefixVoice = voices.find((v) =>
-    v.lang.toLowerCase().startsWith(speechLang.split('-')[0].toLowerCase())
-  );
-  if (exactVoice || prefixVoice) {
-    utterance.voice = exactVoice || prefixVoice;
+  if (chosenVoice) {
+    utterance.voice = chosenVoice;
   }
 
   utterance.onstart = () => {

@@ -168,7 +168,7 @@ export default function OverviewSection({
                 AI-Generated Educational Summary
               </p>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                {latestReport.analysis.aiExplanations.summary}
+                {t.portal.reportSummary(latestReport.analysis.counts)}
               </p>
             </div>
           </div>
@@ -192,9 +192,9 @@ export default function OverviewSection({
       {/* Privacy & Educational Scope Card */}
       <section className="bg-slate-100/80 rounded-2xl border border-slate-200 p-5 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <p className="font-bold text-slate-900">Privacy &amp; Educational Prototype Boundaries</p>
+          <p className="font-bold text-slate-900">{t.overview.privacyTitle}</p>
           <p className="text-xs text-slate-600">
-            Reports stay locally inside your browser ({sessionOnly ? 'temporary session memory' : 'localStorage'}). MediTwinX AI does not diagnose, prescribe, or replace a qualified healthcare professional.
+            {t.portal.accountStorageBody}
           </p>
         </div>
         <button
@@ -202,7 +202,7 @@ export default function OverviewSection({
           onClick={() => onNavigate('profile')}
           className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50 shrink-0 cursor-pointer self-start sm:self-auto"
         >
-          Manage Privacy &amp; Data
+          {t.overview.managePrivacy}
         </button>
       </section>
     </div>

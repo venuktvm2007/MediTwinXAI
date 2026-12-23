@@ -1,27 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { DEMO_REPORTS, DEMO_USER } from './data/demoData';
 import { buildEducationalAnalysis } from './utils/reportParser';
+import { getTranslation } from './data/i18n';
 import {
-  clearUserReportsStorage,
-  deleteLocalUserAccount,
   getLanguagePreference,
-  getPrivacyPreferences,
-  loadActiveSession,
-  loadLocalUsers,
-  loadUserReports,
-  saveActiveSession,
-  saveLocalUser,
-  saveUserReports,
+  hasLanguagePreference,
   setLanguagePreference,
-  setPrivacyPreferences,
 } from './utils/storage';
 import { stopSpeaking } from './utils/voice';
+import { apiJson, apiRequest } from './utils/api';
 import AuthScreen from './components/AuthScreen';
 import Navbar from './components/Navbar';
+import HomeSection from './components/HomeSection';
 import OverviewSection from './components/OverviewSection';
+import DigitalTwinSection from './components/DigitalTwinSection';
 import UploadSection from './components/UploadSection';
 import HistorySection from './components/HistorySection';
 import ProfileSection from './components/ProfileSection';
+import PatientAccessSection from './components/PatientAccessSection';
+import DoctorPortal from './components/DoctorPortal';
 import Footer from './components/Footer';
 
 function hydrateReport(rawReport) {
@@ -46,12 +42,15 @@ function buildTrendCollections(reports) {
       if (!groups.has(seriesId)) {
         groups.set(seriesId, {
           seriesId,
+          canonicalKey: m.canonicalKey,
           displayName: m.displayName,
           unit: m.unit || '',
           points: [],
         });
       }
-      groups.get(seriesId).points.push({
+      const points = groups.get(seriesId).points;
+      if (points.some((point) => point.reportId === rep.id)) continue;
+      points.push({
         reportId: rep.id,
         reportTitle: rep.title,
         reportDate: rep.reportDate,
@@ -71,7 +70,7 @@ function buildTrendCollections(reports) {
   for (const series of groups.values()) {
     series.points.sort((a, b) => a.reportDate.localeCompare(b.reportDate));
     // Include trend charts ONLY when multiple (>=2) dated results exist
-    if (series.points.length >= 2) {
+    if (new Set(series.points.map((point) => point.reportDate)).size >= 2) {
       trendSeriesList.push(series);
     } else {
       singlePointMarkers.push(series);
@@ -82,40 +81,89 @@ function buildTrendCollections(reports) {
 }
 
 export default function App() {
-  const [user, setUser] = useState(() => loadActiveSession());
-  const [localUsers, setLocalUsers] = useState(() => loadLocalUsers());
-  const [sessionOnly, setSessionOnly] = useState(() => getPrivacyPreferences().sessionOnly);
+  const [user, setUser] = useState(null);
+  const [sessionExpiresAt, setSessionExpiresAt] = useState(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [languageChosen, setLanguageChosen] = useState(() => hasLanguagePreference());
   const [language, setLanguage] = useState(() => getLanguagePreference());
   const [reports, setReports] = useState([]);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('home');
   const [selectedReportId, setSelectedReportId] = useState(null);
   const [statusBanner, setStatusBanner] = useState('');
+  const [statusIsError, setStatusIsError] = useState(false);
+  const [authMessage, setAuthMessage] = useState('');
 
-  // Load reports whenever the active user changes
   useEffect(() => {
-    if (!user) {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      setUser(null);
+      setReports([]);
+      setSessionExpiresAt(null);
+      setAuthMessage(getTranslation(language).portal.authRequired);
+    };
+    window.addEventListener('meditwinx:session-expired', handleExpiredSession);
+    return () => window.removeEventListener('meditwinx:session-expired', handleExpiredSession);
+  }, [language]);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest('/api/me')
+      .then(({ user: currentUser, expiresAt }) => {
+        if (active) {
+          setUser(currentUser);
+          setSessionExpiresAt(expiresAt);
+          setActiveTab(currentUser.role === 'doctor' ? 'doctor' : 'home');
+        }
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setCheckingAuth(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!user || !sessionExpiresAt) return undefined;
+    const remaining = Date.parse(sessionExpiresAt) - Date.now();
+    if (remaining <= 0) {
+      window.dispatchEvent(new Event('meditwinx:session-expired'));
+      return undefined;
+    }
+    const timeoutId = window.setTimeout(
+      () => window.dispatchEvent(new Event('meditwinx:session-expired')),
+      remaining
+    );
+    return () => window.clearTimeout(timeoutId);
+  }, [user, sessionExpiresAt]);
+
+  useEffect(() => {
+    if (!user || user.role !== 'patient') {
       setReports([]);
       return;
     }
-    const stored = loadUserReports(user.id, sessionOnly);
-    if (stored !== null) {
-      setReports(stored.map(hydrateReport));
-    } else if (user.isDemo) {
-      const demoHydrated = DEMO_REPORTS.map(hydrateReport);
-      setReports(demoHydrated);
-      if (!sessionOnly) {
-        saveUserReports(user.id, DEMO_REPORTS, false);
-      }
-    } else {
-      setReports([]);
-    }
+    let active = true;
+    apiRequest('/api/reports')
+      .then(({ reports: savedReports }) => {
+        if (active) setReports(savedReports.map(hydrateReport));
+      })
+      .catch((error) => {
+        if (!active) return;
+        setReports([]);
+        if (error.status === 401) {
+          setUser(null);
+          setStatusBanner(getTranslation(language).portal.authRequired);
+        }
+      });
+    return () => { active = false; };
   }, [user]);
 
-  const persistReports = (nextReports, targetUser = user, isSessionOnly = sessionOnly) => {
+  const persistReports = (nextReports) => {
     setReports(nextReports);
-    if (!targetUser) return;
-    const serializable = nextReports.map(({ analysis, ...rest }) => rest);
-    saveUserReports(targetUser.id, serializable, isSessionOnly);
   };
 
   const { trendSeriesList, singlePointMarkers } = useMemo(
@@ -123,42 +171,49 @@ export default function App() {
     [reports]
   );
 
-  const handleOpenDemo = () => {
-    saveActiveSession(DEMO_USER);
-    setUser(DEMO_USER);
-    setActiveTab('overview');
+  const handleAuthenticate = async ({ path, payload }) => {
+    const result = await apiRequest(path, apiJson('POST', payload));
+    setUser(result.user);
+    setSessionExpiresAt(result.expiresAt);
+    setReports([]);
+    setActiveTab(result.user.role === 'doctor' ? 'doctor' : 'home');
     setSelectedReportId(null);
+    setStatusBanner('');
+    setStatusIsError(false);
+    setAuthMessage('');
   };
 
-  const handleSignInLocal = ({ name, email }) => {
-    const newUser = {
-      id: `user-${Date.now().toString(36)}`,
-      name,
-      email,
-      isDemo: false,
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-    saveLocalUser(newUser);
-    saveActiveSession(newUser);
-    setLocalUsers(loadLocalUsers());
-    setUser(newUser);
-    setActiveTab('overview');
-    setSelectedReportId(null);
-  };
-
-  const handleSelectExistingUser = (existing) => {
-    saveActiveSession(existing);
-    setUser(existing);
-    setActiveTab('overview');
-    setSelectedReportId(null);
-  };
-
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     stopSpeaking();
-    saveActiveSession(null);
-    setUser(null);
-    setSelectedReportId(null);
-    setActiveTab('overview');
+    try {
+      await apiRequest('/api/auth/logout', apiJson('POST', {}));
+      setUser(null);
+      setReports([]);
+      setSessionExpiresAt(null);
+      setSelectedReportId(null);
+      setActiveTab('home');
+      setAuthMessage('');
+    } catch (error) {
+      setStatusBanner(getTranslation(language).portal.actionFailed);
+      setStatusIsError(true);
+    }
+  };
+
+  const handlePasswordResetRequest = (payload) =>
+    apiRequest('/api/auth/password/request', apiJson('POST', payload));
+
+  const handlePasswordReset = (payload) =>
+    apiRequest('/api/auth/password/reset', apiJson('POST', payload));
+
+  const handleUpdateProfile = async (payload) => {
+    const result = await apiRequest('/api/profile', apiJson('PATCH', payload));
+    setUser(result.user);
+    setStatusBanner('');
+  };
+
+  const handleConfirmLanguage = () => {
+    setLanguagePreference(language);
+    setLanguageChosen(true);
   };
 
   const handleChangeLanguage = (langCode) => {
@@ -167,100 +222,108 @@ export default function App() {
     setLanguagePreference(langCode);
   };
 
-  const handleSaveAnalyzedReport = (payload) => {
-    const newRaw = {
-      id: `rep-${Date.now().toString(36)}`,
-      title: payload.title,
-      reportDate: payload.reportDate,
-      uploadedAt: new Date().toISOString(),
-      sourceType: 'upload',
-      sourceFileName: payload.sourceFileName,
-      extractionMethod: payload.extractionMethod,
-      isFictionalDemo: Boolean(payload.isFictionalDemo),
-      rawText: payload.rawText,
-    };
-    const hydrated = hydrateReport(newRaw);
-    const next = [hydrated, ...reports];
-    persistReports(next);
-    setSelectedReportId(hydrated.id);
-    setActiveTab('history');
-    setStatusBanner(`Report "${hydrated.title}" analyzed and added to your history.`);
+  const handleSaveAnalyzedReport = async (payload) => {
+    try {
+      const { report } = await apiRequest('/api/reports', apiJson('POST', payload));
+      const hydrated = hydrateReport(report);
+      const next = [hydrated, ...reports];
+      persistReports(next);
+      setSelectedReportId(hydrated.id);
+      setActiveTab('history');
+      setStatusBanner(`Report "${hydrated.title}" analyzed and added to your history.`);
+      setStatusIsError(false);
+    } catch (error) {
+      setStatusBanner(getTranslation(language).portal.actionFailed);
+      setStatusIsError(true);
+    }
   };
 
-  const handleDeleteReport = (reportId) => {
+  const handleDeleteReport = async (reportId) => {
     const target = reports.find((r) => r.id === reportId);
-    const next = reports.filter((r) => r.id !== reportId);
-    persistReports(next);
-    if (selectedReportId === reportId) {
-      setSelectedReportId(null);
-    }
-    if (target) {
-      setStatusBanner(`Deleted report "${target.title}".`);
-    }
-  };
-
-  const handleDeleteAllReports = () => {
-    if (user) clearUserReportsStorage(user.id);
-    setReports([]);
-    setSelectedReportId(null);
-    setStatusBanner('All reports in this profile have been deleted.');
-  };
-
-  const handleResetDemoData = () => {
-    if (!user?.isDemo) return;
-    const demoHydrated = DEMO_REPORTS.map(hydrateReport);
-    persistReports(demoHydrated);
-    setSelectedReportId(null);
-    setStatusBanner('Fictional demo reports restored to default sample data.');
-  };
-
-  const handleToggleSessionOnly = (enabled) => {
-    setSessionOnly(enabled);
-    setPrivacyPreferences({ sessionOnly: enabled });
-    if (user) {
-      if (enabled) {
-        clearUserReportsStorage(user.id);
-      } else {
-        const serializable = reports.map(({ analysis, ...rest }) => rest);
-        saveUserReports(user.id, serializable, false);
+    try {
+      await apiRequest(`/api/reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' });
+      persistReports(reports.filter((r) => r.id !== reportId));
+      if (selectedReportId === reportId) setSelectedReportId(null);
+      if (target) {
+        setStatusBanner(`Deleted report "${target.title}".`);
+        setStatusIsError(false);
       }
+    } catch (error) {
+      setStatusBanner(getTranslation(language).portal.actionFailed);
+      setStatusIsError(true);
     }
-    setStatusBanner(
-      enabled
-        ? 'Session-Only Memory Mode enabled. Reports will not persist after closing this tab.'
-        : 'Local browser persistence enabled.'
-    );
   };
 
-  const handleDeleteAccount = (userId) => {
-    deleteLocalUserAccount(userId);
-    setLocalUsers(loadLocalUsers());
-    setUser(null);
-    setReports([]);
-    setSelectedReportId(null);
+  const handleDeleteAllReports = async () => {
+    try {
+      await apiRequest('/api/reports', { method: 'DELETE' });
+      setReports([]);
+      setSelectedReportId(null);
+      setStatusBanner('All reports in this account have been deleted.');
+      setStatusIsError(false);
+    } catch (error) {
+      setStatusBanner(getTranslation(language).portal.actionFailed);
+      setStatusIsError(true);
+    }
+  };
+
+  const handleResetDemoData = async () => {
+    try {
+      const { reports: restored } = await apiRequest('/api/demo/reset', apiJson('POST', {}));
+      setReports(restored.map(hydrateReport));
+      setSelectedReportId(null);
+      setStatusBanner(getTranslation(language).portal.demoReportsRestored);
+      setStatusIsError(false);
+    } catch (error) {
+      setStatusBanner(getTranslation(language).portal.actionFailed);
+      setStatusIsError(true);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      await apiRequest('/api/account', { method: 'DELETE' });
+      setUser(null);
+      setReports([]);
+      setSessionExpiresAt(null);
+      setSelectedReportId(null);
+    } catch (error) {
+      setStatusBanner(getTranslation(language).portal.actionFailed);
+      setStatusIsError(true);
+    }
   };
 
   const handleNavigateTab = (tab) => {
     stopSpeaking();
     setActiveTab(tab);
     setStatusBanner('');
+    setStatusIsError(false);
     if (tab !== 'history') {
       setSelectedReportId(null);
     }
   };
 
+  if (checkingAuth) {
+    const loadingText = getTranslation(language).portal.loading;
+    return <div className="min-h-screen flex items-center justify-center medical-bg" role="status" aria-label={loadingText}>{loadingText}</div>;
+  }
+
   if (!user) {
     return (
       <AuthScreen
-        existingUsers={localUsers}
         language={language}
+        sessionExpired={authMessage}
+        languageChosen={languageChosen}
         onChangeLanguage={handleChangeLanguage}
-        onSignInLocal={handleSignInLocal}
-        onSelectExistingUser={handleSelectExistingUser}
-        onOpenDemo={handleOpenDemo}
+        onConfirmLanguage={handleConfirmLanguage}
+        onAuthenticate={handleAuthenticate}
+        onRequestPasswordReset={handlePasswordResetRequest}
+        onResetPassword={handlePasswordReset}
       />
     );
   }
+
+  const isPatient = user.role === 'patient';
 
   return (
     <div className="min-h-screen medical-bg text-slate-900 flex flex-col font-sans">
@@ -268,7 +331,6 @@ export default function App() {
         activeTab={activeTab}
         onChangeTab={handleNavigateTab}
         user={user}
-        sessionOnly={sessionOnly}
         language={language}
         onChangeLanguage={handleChangeLanguage}
       />
@@ -278,62 +340,30 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-950 flex items-center justify-between gap-3 shadow-sm"
+            className={`rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-sm ${statusIsError ? 'bg-rose-50 border border-rose-200 text-rose-950' : 'bg-emerald-50 border border-emerald-200 text-emerald-950'}`}
           >
             <span className="font-medium">{statusBanner}</span>
-            <button
-              type="button"
-              onClick={() => setStatusBanner('')}
-              aria-label="Dismiss notification"
-              className="text-emerald-800 hover:text-emerald-950 font-bold text-xs px-2 py-1 rounded-lg hover:bg-emerald-100 cursor-pointer"
-            >
-              Dismiss
-            </button>
+            <button type="button" onClick={() => setStatusBanner('')} aria-label={getTranslation(language).portal.dismiss} className={`font-bold text-xs px-2 py-1 rounded-lg cursor-pointer ${statusIsError ? 'text-rose-800 hover:bg-rose-100' : 'text-emerald-800 hover:bg-emerald-100'}`}>{getTranslation(language).portal.dismiss}</button>
           </div>
         )}
-        {activeTab === 'overview' && (
-          <OverviewSection
-            user={user}
-            reports={reports}
-            trendSeriesList={trendSeriesList}
-            sessionOnly={sessionOnly}
-            language={language}
-            onNavigate={handleNavigateTab}
-            onViewReport={(id) => {
-              setSelectedReportId(id);
-              setActiveTab('history');
-            }}
-          />
+        {user.role === 'doctor' && activeTab === 'doctor' && <DoctorPortal language={language} />}
+        {isPatient && activeTab === 'home' && <HomeSection user={user} reportsCount={reports.length} trendCount={trendSeriesList.length} language={language} onNavigate={handleNavigateTab} />}
+        {isPatient && activeTab === 'overview' && (
+          <OverviewSection user={user} reports={reports} trendSeriesList={trendSeriesList} sessionOnly={false} language={language} onNavigate={handleNavigateTab} onViewReport={(id) => { setSelectedReportId(id); setActiveTab('history'); }} />
         )}
-
-        {activeTab === 'upload' && (
-          <UploadSection
-            language={language}
-            onSaveAnalyzedReport={handleSaveAnalyzedReport}
-          />
+        {isPatient && activeTab === 'twin' && <DigitalTwinSection reports={reports} language={language} onChangeLanguage={handleChangeLanguage} onNavigate={handleNavigateTab} />}
+        {isPatient && activeTab === 'upload' && <UploadSection language={language} onSaveAnalyzedReport={handleSaveAnalyzedReport} />}
+        {isPatient && activeTab === 'history' && (
+          <HistorySection reports={reports} trendSeriesList={trendSeriesList} singlePointMarkers={singlePointMarkers} selectedReportId={selectedReportId} language={language} onSelectReport={setSelectedReportId} onDeleteReport={handleDeleteReport} onNavigateToUpload={() => handleNavigateTab('upload')} />
         )}
-
-        {activeTab === 'history' && (
-          <HistorySection
-            reports={reports}
-            trendSeriesList={trendSeriesList}
-            singlePointMarkers={singlePointMarkers}
-            selectedReportId={selectedReportId}
-            language={language}
-            onSelectReport={setSelectedReportId}
-            onDeleteReport={handleDeleteReport}
-            onNavigateToUpload={() => handleNavigateTab('upload')}
-          />
-        )}
-
+        {isPatient && activeTab === 'sharing' && <PatientAccessSection language={language} />}
         {activeTab === 'profile' && (
           <ProfileSection
             user={user}
             reports={reports}
-            sessionOnly={sessionOnly}
             language={language}
             onChangeLanguage={handleChangeLanguage}
-            onToggleSessionOnly={handleToggleSessionOnly}
+            onUpdateProfile={handleUpdateProfile}
             onDeleteReport={handleDeleteReport}
             onDeleteAllReports={handleDeleteAllReports}
             onResetDemoData={handleResetDemoData}
@@ -342,8 +372,7 @@ export default function App() {
           />
         )}
       </main>
-
-      <Footer />
+      <Footer language={language} />
     </div>
   );
 }

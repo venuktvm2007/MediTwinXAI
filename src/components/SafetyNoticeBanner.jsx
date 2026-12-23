@@ -9,7 +9,7 @@ export function SafetyNoticeBanner({ compact = false, language = 'en' }) {
   return (
     <div
       role="note"
-      aria-label="Educational prototype safety notice"
+      aria-label={t.portal.medicalNoticeLabel}
       className={`bg-sky-50/95 border-b border-sky-200 text-sky-950 ${
         compact ? 'px-4 py-2 text-xs' : 'px-4 py-2.5 text-xs sm:text-sm'
       }`}
@@ -35,7 +35,8 @@ export function SafetyNoticeBanner({ compact = false, language = 'en' }) {
   );
 }
 
-export function UrgentWarningCard({ matchedPhrases = [] }) {
+export function UrgentWarningCard({ matchedPhrases = [], language = 'en' }) {
+  const p = getTranslation(language).portal;
   return (
     <div
       role="alert"
@@ -59,14 +60,9 @@ export function UrgentWarningCard({ matchedPhrases = [] }) {
           </svg>
         </div>
         <div className="space-y-1.5 text-sm">
-          <h3 className="font-bold text-rose-900">
-            Urgent Warning Text Detected in Report
-          </h3>
+          <h3 className="font-bold text-rose-900">{p.urgentTitle}</h3>
           <p className="text-rose-900/90 leading-relaxed">
-            This report appears to contain an urgent or critical warning
-            {matchedPhrases.length > 0 ? ` (${matchedPhrases.join(', ')})` : ''}.
-            MediTwinX AI is an educational prototype and <strong>cannot assess medical emergencies</strong>.
-            Please contact a qualified healthcare professional or your local emergency service immediately.
+            {p.urgentDescription(matchedPhrases.join(', '))}
           </p>
         </div>
       </div>

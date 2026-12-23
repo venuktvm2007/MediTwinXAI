@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
+import { getTranslation } from '../data/i18n';
 
 /**
  * TrendChart
  * Only renders when at least 2 dated results exist for the same measurement.
  */
-export default function TrendChart({ series }) {
+export default function TrendChart({ series, language = 'en' }) {
   const [activeIndex, setActiveIndex] = useState(null);
+  const t = getTranslation(language);
+  const p = t.portal;
 
   if (!series || !Array.isArray(series.points) || series.points.length < 2) {
     return null;
@@ -22,11 +25,13 @@ export default function TrendChart({ series }) {
   const plotH = height - padTop - padBottom;
 
   const values = points.map((p) => p.value);
-  const refMins = points.map((p) => p.refMin).filter((v) => v !== null);
-  const refMaxs = points.map((p) => p.refMax).filter((v) => v !== null);
-
-  const sharedRefMin = refMins.length > 0 ? refMins[refMins.length - 1] : null;
-  const sharedRefMax = refMaxs.length > 0 ? refMaxs[refMaxs.length - 1] : null;
+  const consistentBound = (key) => {
+    const bounds = points.map((point) => point[key]);
+    if (bounds.some((bound) => bound === null || bound === undefined)) return null;
+    return bounds.every((bound) => bound === bounds[0]) ? bounds[0] : null;
+  };
+  const sharedRefMin = consistentBound('refMin');
+  const sharedRefMax = consistentBound('refMax');
 
   const allNumbers = [...values];
   if (sharedRefMin !== null) allNumbers.push(sharedRefMin);
@@ -69,17 +74,14 @@ export default function TrendChart({ series }) {
           <h3 className="text-base sm:text-lg font-bold text-slate-900">
             {series.displayName} {series.unit ? `(${series.unit})` : ''}
           </h3>
-          <p className="text-xs text-slate-500">
-            Showing {points.length} dated results from {points[0].reportDate} to{' '}
-            {points[points.length - 1].reportDate}
-          </p>
+          <p className="text-xs text-slate-500">{p.trendShowing(points.length, points[0].reportDate, points[points.length - 1].reportDate)}</p>
         </div>
         <div className="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950">
-          Selected ({activePoint.reportDate}):{' '}
+          {p.trendSelected} ({activePoint.reportDate}):{' '}
           <strong>
             {activePoint.value} {series.unit}
           </strong>{' '}
-          • {activePoint.statusLabel}
+          • {t.detail.statusLabels[activePoint.status] || activePoint.statusLabel}
         </div>
       </div>
 
@@ -89,7 +91,7 @@ export default function TrendChart({ series }) {
           viewBox={`0 0 ${width} ${height}`}
           className="w-full min-w-[440px] h-auto"
           role="img"
-          aria-label={`Trend chart for ${series.displayName} across ${points.length} dated reports`}
+          aria-label={p.trendChartAlt(series.displayName, points.length)}
         >
           {/* Reference Range Shaded Band (only when printed on report) */}
           {showRefBand && (
@@ -149,7 +151,7 @@ export default function TrendChart({ series }) {
                   strokeWidth="2"
                   tabIndex={0}
                   role="button"
-                  aria-label={`${pt.reportDate}: ${pt.value} ${series.unit}, ${pt.statusLabel}`}
+                  aria-label={`${pt.reportDate}: ${pt.value} ${series.unit}, ${t.detail.statusLabels[pt.status] || pt.statusLabel}`}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onFocus={() => setActiveIndex(idx)}
                   onClick={() => setActiveIndex(idx)}
@@ -175,16 +177,16 @@ export default function TrendChart({ series }) {
         {showRefBand && (
           <span className="inline-flex items-center gap-1.5">
             <span className="w-3 h-3 rounded bg-emerald-200 border border-emerald-300 inline-block" />
-            Stated Reference Band (from latest report)
+            {p.chartReferenceBand}
           </span>
         )}
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-teal-700 inline-block" />
-          Within / Not Stated
+          {p.chartWithinLegend}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block" />
-          Outside Stated Range
+          {p.chartOutsideLegend}
         </span>
       </div>
 
@@ -192,11 +194,11 @@ export default function TrendChart({ series }) {
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-200 text-slate-500">
-              <th className="py-2 pr-3 font-semibold">Date</th>
-              <th className="py-2 pr-3 font-semibold">Report</th>
-              <th className="py-2 pr-3 font-semibold">Measured Value</th>
-              <th className="py-2 pr-3 font-semibold">Stated Reference</th>
-              <th className="py-2 font-semibold">Status</th>
+              <th className="py-2 pr-3 font-semibold">{p.columnDate}</th>
+              <th className="py-2 pr-3 font-semibold">{p.columnReport}</th>
+              <th className="py-2 pr-3 font-semibold">{p.columnValue}</th>
+              <th className="py-2 pr-3 font-semibold">{p.columnReference}</th>
+              <th className="py-2 font-semibold">{p.columnStatus}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -208,9 +210,9 @@ export default function TrendChart({ series }) {
                   {pt.value} {series.unit}
                 </td>
                 <td className="py-2 pr-3">
-                  {pt.refText ? `${pt.refText} ${series.unit}` : 'Not stated'}
+                  {pt.refText ? `${pt.refText} ${series.unit}` : p.referenceNotStated}
                 </td>
-                <td className="py-2">{pt.statusLabel}</td>
+                <td className="py-2">{t.detail.statusLabels[pt.status] || pt.statusLabel}</td>
               </tr>
             ))}
           </tbody>

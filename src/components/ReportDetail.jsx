@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getSpeechLangCode, getTranslation } from '../data/i18n';
+import { getLocalizedMarkerName, getSpeechLangCode, getTranslation } from '../data/i18n';
 import { isSpeechSynthesisSupported, speakText, stopSpeaking } from '../utils/voice';
 import { UrgentWarningCard } from './SafetyNoticeBanner';
 
@@ -119,8 +119,8 @@ export default function ReportDetail({
     const spokenText = [
       report.title,
       ...reportFindings.bullets,
-      aiExplanations.summary,
-      aiExplanations.varianceNote,
+      t.portal.reportSummary(analysis.counts),
+      t.portal.reportCaveat,
       t.safetyNotice,
     ].join('. ');
 
@@ -183,7 +183,7 @@ export default function ReportDetail({
 
       {/* Urgent Warning Alert (if detected) */}
       {urgentCheck?.hasUrgentWarning && (
-        <UrgentWarningCard matchedPhrases={urgentCheck.matchedPhrases} />
+        <UrgentWarningCard matchedPhrases={urgentCheck.matchedPhrases} language={language} />
       )}
 
       {/* Report Header Card */}
@@ -240,6 +240,22 @@ export default function ReportDetail({
         </div>
       </section>
 
+      {report.notes?.length > 0 && (
+        <section className="bg-white rounded-2xl border border-sky-200 p-5 sm:p-6 shadow-sm">
+          <h3 className="font-bold text-slate-900">{t.portal.reportNotes}</h3>
+          <ul className="mt-3 space-y-3">
+            {report.notes.map((note) => (
+              <li key={note.id} className="rounded-xl bg-sky-50 border border-sky-100 p-3">
+                <p className="text-sm text-slate-800 whitespace-pre-wrap">{note.body}</p>
+                <p className="text-xs text-slate-600 mt-2">
+                  {note.author} · {new Date(note.createdAt).toLocaleString(language)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Two-Column Distinction: Report Findings vs AI-Generated Explanations */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Document Findings */}
@@ -290,10 +306,10 @@ export default function ReportDetail({
             </p>
           )}
           <h3 className="text-base font-bold text-white mb-2">{t.detail.plainContext}</h3>
-          <p className="text-sm text-slate-200 leading-relaxed">{aiExplanations.summary}</p>
+          <p className="text-sm text-slate-200 leading-relaxed">{t.portal.reportSummary(analysis.counts)}</p>
 
           <div className="mt-4 p-3 rounded-xl bg-white/10 border border-white/15 text-xs text-sky-100 leading-relaxed">
-            {aiExplanations.varianceNote}
+            {t.portal.reportCaveat}
           </div>
 
           {aiExplanations.questions.length > 0 && (
@@ -350,7 +366,7 @@ export default function ReportDetail({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="sm:w-1/3">
                         <p className="font-bold text-slate-900 text-sm sm:text-base">
-                          {m.displayName}
+                          {getLocalizedMarkerName(m.canonicalKey, m.displayName, language)}
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{m.role}</p>
                       </div>

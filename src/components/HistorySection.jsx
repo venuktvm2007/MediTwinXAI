@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getTranslation } from '../data/i18n';
+import { getLocalizedMarkerName, getTranslation } from '../data/i18n';
 import ReportDetail from './ReportDetail';
 import TrendChart from './TrendChart';
 
@@ -52,7 +52,7 @@ export default function HistorySection({
       r.title.toLowerCase().includes(q) ||
       (r.reportDate || '').toLowerCase().includes(q) ||
       (r.analysis?.measurements || []).some((m) =>
-        m.displayName.toLowerCase().includes(q)
+        getLocalizedMarkerName(m.canonicalKey, m.displayName, language).toLowerCase().includes(q)
       )
     );
   });
@@ -214,7 +214,7 @@ export default function HistorySection({
                 >
                   {trendSeriesList.map((series) => (
                     <option key={series.seriesId} value={series.seriesId}>
-                      {series.displayName} ({series.points.length} dates)
+                      {getLocalizedMarkerName(series.canonicalKey, series.displayName, language)} ({series.points.length} dates)
                     </option>
                   ))}
                 </select>
@@ -231,12 +231,17 @@ export default function HistorySection({
           {singlePointMarkers.length > 0 && (
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600">
               <strong className="text-slate-800">Single-date measurements (no chart yet):</strong>{' '}
-              {singlePointMarkers.map((m) => m.displayName).join(', ')} — a trend chart will appear once a second dated result is added.
+              {singlePointMarkers.map((m) => getLocalizedMarkerName(m.canonicalKey, m.displayName, language)).join(', ')} — a trend chart will appear once a second dated result is added.
             </div>
           )}
         </div>
 
-        {activeSeries && <TrendChart series={activeSeries} />}
+        {activeSeries && (
+          <TrendChart
+            series={{ ...activeSeries, displayName: getLocalizedMarkerName(activeSeries.canonicalKey, activeSeries.displayName, language) }}
+            language={language}
+          />
+        )}
       </section>
     </div>
   );

@@ -2,6 +2,11 @@ node_modules/
 dist/
 .env
 .env.local
+backend/*.sqlite3
+backend/*.sqlite3-shm
+backend/*.sqlite3-wal
+__pycache__/
+*.py[cod]
 *.log
 .DS_Store
 Thumbs.db
